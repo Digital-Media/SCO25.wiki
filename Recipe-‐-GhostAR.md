@@ -23,7 +23,7 @@ This part will guide you through setting up Meta Quest 3 for development with Un
 1. Go to the **Developer** tab and enable **Developer Runtime Features**, **Passthrough via Meta Horizon Link** and **Scene Data**.
 1. When putting on your HMD and you are asked to allow **USB debugging**, choose **Always allow from this computer**.
 
-<img width="719" height="503" alt="meta_horizon_app" src="https://github.com/user-attachments/assets/f8242047-7b03-40f6-89f1-60f42443f515" />
+<img width="719" alt="meta_horizon_app" src="https://github.com/user-attachments/assets/f8242047-7b03-40f6-89f1-60f42443f515" />
 
 # Unity Setup
 This section is about setting up the Unity Project.
@@ -60,14 +60,14 @@ Create a new scene - this is where we will work from now on.
 1. Under **Quest Features > General**, you can choose the option **Supported** or **Required** for **Passthrough Support**.
 1. Under **Insight Passthrough & Guardian Boundary**, you should enable the option **Enable Passthrough**.
 
-<img width="438" height="646" alt="ovrmanager" src="https://github.com/user-attachments/assets/c5b98461-dacb-4ac3-8290-5f5bfa038470" />
+<img width="438" alt="ovrmanager" src="https://github.com/user-attachments/assets/c5b98461-dacb-4ac3-8290-5f5bfa038470" />
 
 1. Go to **Meta XR Tools > Building Blocks**, search for **Passthrough** and add it by clicking **Add Block**. 
 1. Select the Passthrough block and in Inspector, go to the **OVRPassthroughLayer** script.
 1. Make sure that the option Placement is set to Underlay. This renders virtual Objects from Unity on top of the camera feed showing the physical world. 
 1. Go to the menu **Windows > Rendering > Lighting** and go to the tab **Environment** where you can set the **Skybox material** to **None**.
 
-<img width="434" height="260" alt="passthroughlayer" src="https://github.com/user-attachments/assets/d0ffdcd8-9b10-4385-bb15-18c20bb981ae" />
+<img width="434" alt="passthroughlayer" src="https://github.com/user-attachments/assets/d0ffdcd8-9b10-4385-bb15-18c20bb981ae" />
 
 ## Floor Raycast
 In order to place the ghost at floor level (so this can be played outside where the ground may be uneven), the ground needs to be detected. 
@@ -174,7 +174,7 @@ public class Bullet : MonoBehaviour
 ## Menu Scenes
 In the beginning, the player will spawn in an introduction scene with text explaining the game. The player is prompted to shoot the ghost to start the game and become familiar with this mechanic. After shooting the ghost or being killed by it, the player will spawn another menu scene with a different text depending on the outcome. When creating the scenes, do not forget to add the scenes to scene management under **Edit > Build Profiles > Scene List > Add open Scenes**. 
 
-<img width="788" height="401" alt="scenemanager" src="https://github.com/user-attachments/assets/6fe2206f-63aa-42d7-9417-437edee0816e" />
+<img width="788" alt="scenemanager" src="https://github.com/user-attachments/assets/6fe2206f-63aa-42d7-9417-437edee0816e" />
 
 1. To create the menu scenes, add a canvas with rendermode **World Space** and a size of 0.002, with a panel as a child. 
 1. Add text as a child of the panel and write the introduction to the game. 
@@ -208,19 +208,19 @@ public class MenuHandler : MonoBehaviour
     }
 }
 ```
-<img width="827" height="514" alt="Screenshot 2026-01-26 212112" src="https://github.com/user-attachments/assets/e57f1373-ac70-40bb-90ae-d29bf85ebcd7" />
+<img width="827" alt="Screenshot 2026-01-26 212112" src="https://github.com/user-attachments/assets/e57f1373-ac70-40bb-90ae-d29bf85ebcd7" />
 
 ## NavMesh
 The aim of the navmesh system is to create a random path for the ghost. It would also be sufficient to just calculate a random point and move the agent via code by changing the position values of the transform component. However, using a NavMeshAgent ensures that the ghost follows a valid, continuous path within the navigable area, producing smoother and more realistic movement, especially when following the player. It also allows the system to scale easily if obstacles or more complex environments are introduced later. With the current setup of the plane, it might be a bit overkill, but this allows the system to scale better for more complex scenarios.
 1. Create a plane with a size of 20. Place it at a height of 10 so it does not interfere with the game objects at ground level. 
 1. Add a **NavMeshSurface** component. Make sure that no collider intersects with the plane. Then hit the button **Bake**. In scene view, you should see the navmesh as a blue surface.
 
-<img width="959" height="546" alt="navmeshsurface" src="https://github.com/user-attachments/assets/4bb06c11-0252-4ef8-b2e7-928163f8fc98" />
+<img width="959" alt="navmeshsurface" src="https://github.com/user-attachments/assets/4bb06c11-0252-4ef8-b2e7-928163f8fc98" />
 
 3. Create a capsule and place it above the plane. This will be our navmesh agent for generating a random path for the ghost. 
 4. Add a **NavMeshAgent** component and adjust the speed. 
 
-<img width="427" height="296" alt="navmeshagent" src="https://github.com/user-attachments/assets/1820e39f-9f48-4c6b-853c-b1d90cb9ce75" />
+<img width="427" alt="navmeshagent" src="https://github.com/user-attachments/assets/1820e39f-9f48-4c6b-853c-b1d90cb9ce75" />
 
 Now we need a script that creates a random path for the agent. This Unity script controls an AI character that moves using a NavMeshAgent and either wanders randomly or follows the player. When the game starts, it ensures the object is placed on the NavMesh and immediately selects a random nearby destination within a defined radius. While wandering, the agent continuously picks new destinations once it reaches its current one. If the player is set as the target, the agent instead moves directly toward the player’s position while keeping its own vertical height. Random destinations are chosen from valid NavMesh positions, favoring points in front of the agent to create more natural movement. The script also allows switching between wandering behavior and player-following behavior at runtime.
 
@@ -477,7 +477,7 @@ The device responsible for emitting the odors was originally developed by: https
 ## 3D printing
 To print the parts, use **Nebula-Complete.stl**. Make sure to include a second tube + holding for the odors since there is only one side in this file. This can be done in Blender or any other 3d software. When printing, use either PETG for humidity resistance, or you can also use PLA. Avoid using ABS because it could cause skin irritation.
 
-<img width="560" height="433" alt="cad" src="https://github.com/user-attachments/assets/2246bd16-c9cf-499e-92c2-d376115a0901" />
+<img width="560" alt="cad" src="https://github.com/user-attachments/assets/2246bd16-c9cf-499e-92c2-d376115a0901" />
 
 ## Components
 This is a list of the components you need:
