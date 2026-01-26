@@ -208,7 +208,7 @@ public class MenuHandler : MonoBehaviour
 <img width="405" height="221" alt="menu" src="https://github.com/user-attachments/assets/e4905d5b-41d8-4152-8a8d-4e9458c0ef8d" />
 
 ## NavMesh
-The aim of the navmesh system is to create a random path for the ghost. 
+The aim of the navmesh system is to create a random path for the ghost. It would also be sufficient to just calculate a random point and move the agent via code by changing the position values of the transform component. However, using a NavMeshAgent ensures that the ghost follows a valid, continuous path within the navigable area, producing smoother and more realistic movement, especially when following the player. It also allows the system to scale easily if obstacles or more complex environments are introduced later. With the current setup of the plane, it might be a bit overkill, but this allows the system to scale better for more complex scenarios.
 1. Create a plane with a size of 20. Place it at a height of 10 so it does not interfere with the game objects at ground level. 
 1. Add a **NavMeshSurface** component. Make sure that no collider intersects with the plane. Then hit the button **Bake**. In scene view, you should see the navmesh as a blue surface.
 <img width="959" height="546" alt="navmeshsurface" src="https://github.com/user-attachments/assets/bbefdf71-999c-4590-89f0-b14b51f58db0" />
@@ -469,8 +469,9 @@ public class OdorAreaManager : MonoBehaviour
 # Odor device
 The device responsible for emitting the odors was originally developed by: https://github.com/liris-xr/Nebula-Core?tab=readme-ov-file. Since there are not many instructions on the repository, step-by-step instructions will be given here.
 
-##3D printing
+## 3D printing
 To print the parts, use **Nebula-Complete.stl**. Make sure to include a second tube + holding for the odors since there is only one side in this file. This can be done in Blender or any other 3d software. When printing, use either PETG for humidity resistance, or you can also use PLA. Avoid using ABS because it could cause skin irritation.
+
 <img width="560" height="433" alt="cad" src="https://github.com/user-attachments/assets/ac4d3094-bc32-4e66-b19e-ce7525fcb4bb" />
 
 ## Components
@@ -489,7 +490,7 @@ This is a list of the components you need:
 ## Wiring and Assembly
 A wiring diagram is provided by the original developers under **electronic_wiring_diagram.pdf**. Before you begin, use the screws to securely attach the fans to the 3D-printed parts. Additionally, bring the atomizers to the right position by placing them into the 3d printed tubes. Ensure the cables are positioned on the side with the small hole at the end.
  
-1. Solder together the VCC pins of GroveTransformer1 and GroveTransformer2, the red wire of the Extraction Fan (2), and an additional wire that will connect to the Arduino’s +5 V pin.
+1. Solder together the **VCC** pins of GroveTransformer1 and GroveTransformer2, the red wire of the Extraction Fan (2), and an additional wire that will connect to the Arduino’s **+5 V** pin.
 1. Connect the **EN** pin of GroveTransformer1 to **D5** on the Arduino.
 1. Connect the **EN** pin of GroveTransformer2 to **D6** on the Arduino.
 1. Connect the red wire of the front fan **(1)** to **A0** on the Arduino.
@@ -500,7 +501,10 @@ A wiring diagram is provided by the original developers under **electronic_wirin
 Place the Arduino and the transistor into the left chamber, aligning the Arduino’s USB port with the opening in the 3D-printed part. Ensure the transistor does not come into contact with any metallic components on the Arduino.
 <img width="1000" alt="device" src="https://github.com/user-attachments/assets/e7ec48c0-5edd-4445-a64d-221ed08e0367" />
 
-In case you want to test the wiring, which is highly recommended, since soldering was done multiple times, the following script can be used to test the setup. It loops through all the components and activates them one by one. The fans are easy to see if they work or not; the atomizers make a low volume high pitch sound when active. Upload the code to the Arduino using an appropriate tool like Arduino IDE. Connect the Arduino to your PC via cable and configure the right board by downloading **Arduino (mega)AVR Boards** and selecting **Arduino Nano Every**. Complete the setup by choosing the right COM (this depends on where you plugged in the cable). After that, press the **Upload** button. 
+In case you want to test the wiring, which is highly recommended since soldering was done multiple times, the following script can be used to test the setup. It loops through all the components and activates them one by one. The fans are easy to see if they work or not; the atomizers make a low volume high pitch sound when active. Upload the code to the Arduino using an appropriate tool like Arduino IDE. 
+1. Connect the Arduino to your PC via cable and configure the right board by downloading **Arduino (mega)AVR Boards** and selecting **Arduino Nano Every**. 
+1. Complete the setup by choosing the right COM (this depends on where you plugged in the cable). 
+1. After that, press the **Upload** button. 
 
 ```cpp
 // ===== PIN DEFINITIONS =====
@@ -576,7 +580,7 @@ void loop()
 ```
 
 ## Arduino Code
-The following code is provided by the original developers of the odor device. This Arduino sketch controls a device with left and right atomizers, an atomization fan, and an extraction fan using a simple state machine. It listens for serial commands (like L, R, S, E, etc.) to switch between modes such as left/right/both atomization, fanless atomization, air extraction, or fully off. During atomization, each side is driven by a software-generated square wave with configurable period and duty cycle, which limits continuous exposure and counts the number of atomization pulses. When atomization stops, the extraction fan automatically runs for a short, fixed duration to clear residual air. In each loop iteration, the code updates the active atomization signals and sets the appropriate pins and fan speeds based on the current mode. Upload the sketch like we did with the test sketch.
+The following code is provided by the original developers of the odor device. This Arduino sketch controls a device with left and right atomizers, an atomization fan, and an extraction fan using a simple state machine. It listens for serial commands (like L, R, S, E, etc.) to switch between modes such as left/right/both atomization, fanless atomization, air extraction, or fully off. During atomization, each side is driven by a software-generated square wave with configurable period and duty cycle, which limits continuous exposure and counts the number of atomization pulses. When atomization stops, the extraction fan automatically runs for a short, fixed duration to clear residual air. In each loop iteration, the code updates the active atomization signals and sets the appropriate pins and fan speeds based on the current mode. Upload the sketch as we did with the test sketch.
 
 ```cpp
 enum Mode
@@ -1088,3 +1092,19 @@ public class NebulaManager : MonoBehaviour
 }
 
 ```
+
+# Finishing
+
+Now we can build the app and run it on the Quest. 
+1. Under **File > Build Profiles** go to **Android** and click the button **Switch Platform**
+1. Set **Device** to **Quest 3**. 
+1. Go to **Edit > Project Settings XR Plug-in Management** and make sure to enable **OpenYR under Android** and enable both **Meta Quest Feature Group** and **Meta XR Feature Group**
+1. Then go to **Meta XR** for the **Project Setup Tool** and fix all errors in the Android tab (usually **fix all** is enough to get rid of them).
+1. Select **Edit > Build and Run**. 
+1. Put cotton with the selected odors in the scent chambers.
+1. Connect the odor device with the Meta Quest 3. 
+1. Secure the odor device by using the openings on the side to strap it with a band to the HMD.
+
+
+
+
