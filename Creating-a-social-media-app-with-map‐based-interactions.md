@@ -1,4 +1,4 @@
-# CREATING A SOCIAL MEDIA APP WITH MAP-BASED INTERACTIONS
+# Creating a social media app with map‐based interactions
 > Benedikt Scholz
 
 > **DISCLAIMER:** The following code might differ slightly from the code in the project repo, since I have done some minor reworks!
