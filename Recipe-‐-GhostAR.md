@@ -36,13 +36,14 @@ This section is about setting up the Unity Project.
 ## Install Required SDKs
 1. From Unity Asset Store install **Meta XR All-in-One SDK** by going to the asset store page and click **Add to My Assets**: https://assetstore.unity.com/packages/tools/integration/meta-xr-all-in-one-sdk-269657
 
-<img width="934" height="527" alt="metaallinone" src="https://github.com/user-attachments/assets/b051b02a-530e-4ed2-a3e8-256fdb04a1cb" />
+<img width="800" alt="metaallinone" src="https://github.com/user-attachments/assets/b051b02a-530e-4ed2-a3e8-256fdb04a1cb" />
 
 1. Go to **Edit > Project Settings > XR Plug-in Management** and install it.
 1. When installed, select either **OpenXR** or **Oculus** as plug-In provider. You will find OpenXR in many tutorials (even from Meta, e.g. https://developers.meta.com/horizon/documentation/unity/unity-passthrough-tutorial/), which is why I went with OpenXR. However, new features might take some time to get to OpenXR.
 1. If you use OpenXR, enable the **Meta XR feature group**. 
 1. Then go to **Edit > Project Settings > XR Plug-in Management > Project Validation** and fix the errors that appear there. It is important to fix at least the critical ones. Usually, it is as simple as pressing the **fix all** button.
-<img width="844" height="548" alt="xrplugin" src="https://github.com/user-attachments/assets/da892137-e174-4111-aa3c-72dbd5d7fd39" />
+
+<img width="800" alt="xrplugin" src="https://github.com/user-attachments/assets/57f5db42-5cc5-4348-a9f5-b3bd8f3ad453" />
 
 # Unity VR Scene Setup
 Create a new scene - this is where we will work from now on.
@@ -50,7 +51,8 @@ Create a new scene - this is where we will work from now on.
 ## Add the Camera Rig
 1. Delete the camera from the scene.
 1. Go to **Meta XR Tools > Building Blocks**, search for **Camera Rig** and add it by clicking **Add Block**. 
-<img width="1093" height="686" alt="building_blocks" src="https://github.com/user-attachments/assets/fd037aca-f4c3-422d-aedb-6cf588039fd6" />
+
+<img width="800" alt="building_blocks" src="https://github.com/user-attachments/assets/a27e817d-e383-4828-b957-56d76da70969" />
 
 ## Passthrough Setup
 1. Select the Camera Rig and go to the **OVRManager** in the Inspector.
@@ -64,7 +66,8 @@ Create a new scene - this is where we will work from now on.
 1. Select the Passthrough block and in Inspector, go to the **OVRPassthroughLayer** script.
 1. Make sure that the option Placement is set to Underlay. This renders virtual Objects from Unity on top of the camera feed showing the physical world. 
 1. Go to the menu **Windows > Rendering > Lighting** and go to the tab **Environment** where you can set the **Skybox material** to **None**.
-<img width="434" height="260" alt="passthroughlayer" src="https://github.com/user-attachments/assets/c673af36-774e-4b95-a980-cf9f5a4f2d6d" />
+
+<img width="434" height="260" alt="passthroughlayer" src="https://github.com/user-attachments/assets/d0ffdcd8-9b10-4385-bb15-18c20bb981ae" />
 
 ## Floor Raycast
 In order to place the ghost at floor level (so this can be played outside where the ground may be uneven), the ground needs to be detected. 
@@ -211,11 +214,13 @@ public class MenuHandler : MonoBehaviour
 The aim of the navmesh system is to create a random path for the ghost. It would also be sufficient to just calculate a random point and move the agent via code by changing the position values of the transform component. However, using a NavMeshAgent ensures that the ghost follows a valid, continuous path within the navigable area, producing smoother and more realistic movement, especially when following the player. It also allows the system to scale easily if obstacles or more complex environments are introduced later. With the current setup of the plane, it might be a bit overkill, but this allows the system to scale better for more complex scenarios.
 1. Create a plane with a size of 20. Place it at a height of 10 so it does not interfere with the game objects at ground level. 
 1. Add a **NavMeshSurface** component. Make sure that no collider intersects with the plane. Then hit the button **Bake**. In scene view, you should see the navmesh as a blue surface.
-<img width="959" height="546" alt="navmeshsurface" src="https://github.com/user-attachments/assets/bbefdf71-999c-4590-89f0-b14b51f58db0" />
+
+<img width="959" height="546" alt="navmeshsurface" src="https://github.com/user-attachments/assets/4bb06c11-0252-4ef8-b2e7-928163f8fc98" />
 
 3. Create a capsule and place it above the plane. This will be our navmesh agent for generating a random path for the ghost. 
 4. Add a **NavMeshAgent** component and adjust the speed. 
-<img width="427" height="296" alt="navmeshagent" src="https://github.com/user-attachments/assets/d4343557-5bb3-4d17-9b84-d4cc467909a4" />
+
+<img width="427" height="296" alt="navmeshagent" src="https://github.com/user-attachments/assets/1820e39f-9f48-4c6b-853c-b1d90cb9ce75" />
 
 Now we need a script that creates a random path for the agent. This Unity script controls an AI character that moves using a NavMeshAgent and either wanders randomly or follows the player. When the game starts, it ensures the object is placed on the NavMesh and immediately selects a random nearby destination within a defined radius. While wandering, the agent continuously picks new destinations once it reaches its current one. If the player is set as the target, the agent instead moves directly toward the player’s position while keeping its own vertical height. Random destinations are chosen from valid NavMesh positions, favoring points in front of the agent to create more natural movement. The script also allows switching between wandering behavior and player-following behavior at runtime.
 
@@ -500,7 +505,7 @@ A wiring diagram is provided by the original developers under **electronic_wirin
 
 Place the Arduino and the transistor into the left chamber, aligning the Arduino’s USB port with the opening in the 3D-printed part. Ensure the transistor does not come into contact with any metallic components on the Arduino.
 
-<img width="8000" height="4500" alt="device" src="https://github.com/user-attachments/assets/959965ac-d567-44f2-aba8-6de74f8a0847" />
+<img width="800" alt="device" src="https://github.com/user-attachments/assets/959965ac-d567-44f2-aba8-6de74f8a0847" />
 
 In case you want to test the wiring, which is highly recommended since soldering was done multiple times, the following script can be used to test the setup. It loops through all the components and activates them one by one. The fans are easy to see if they work or not; the atomizers make a low volume high pitch sound when active. Upload the code to the Arduino using an appropriate tool like Arduino IDE. 
 1. Connect the Arduino to your PC via cable and configure the right board by downloading **Arduino (mega)AVR Boards** and selecting **Arduino Nano Every**. 
