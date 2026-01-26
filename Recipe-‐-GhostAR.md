@@ -1114,6 +1114,61 @@ Now we can build the app and run it on the Quest.
 1. Connect the odor device with the Meta Quest 3. 
 1. Secure the odor device by using the openings on the side to strap it with a band to the HMD.
 
+## Common issues and Troubleshooting
 
+**Heatset not detected in Unity**
+* Make sure Meta Horizon Link is set as the active runtime in the PC app. 
+* Restart Unity, Meta Horizon Link and the headset after enabling developer mode.
+* If using a cable, prefer a USB 3.0 port directly on the motherboard.
+
+**Passthrough not visible**
+* Verify that Passthrough Support is set to Supported or Required in OVRManager.
+* Check that the OVRPassthroughLayer Placement is set to Underlay.
+* Ensure the Skybox Material is set to None in Lighting settings.
+* Confirm that Passthrough via Meta Horizon Link is enabled in the PC app (Developer tab).
+
+**NavMesh not moving**
+* Make sure the NavMeshSurface was baked successfully and appears blue in Scene View.
+* Ensure the agent is placed on the NavMesh.
+* Check that no colliders intersect with the NavMesh plane.
+* Verify that the NavMeshAgent radius and height fit within the baked surface.
+
+**Bullets not hitting the ghost**
+* Confirm that the ghost has a Collider component.
+* Confirm that the bullet collider is set to Is Trigger.
+* Confirm that the ghost GameObject has the tag "Ghost".
+* Make sure the bullet prefab contains a Rigidbody and is not marked as kinematic.
+
+**Scene transitions not working**
+* Double-check that all scenes are added to Build Profiles > Scene List in the correct order.
+* Verify scene indices match the logic in the Bullet script.
+* Make sure that the menu scene is the first scene. 
+
+**Device not responding in Unity**
+* Check that the COM port is correct. It is better to manually enter it.
+* Close Arduino IDE Serial Monitor before running Unity (only one app can use the port).
+* On Windows, verify the baud rate is 115200 on both sides.
+
+**Weak or delayed odor diffusion**
+* Replace cotton regularly; saturated cotton reduces diffusion efficiency.
+* Reduce the atomization period or increase the duty cycle cautiously in the Arduino code
+* Check airflow direction of both fans (input vs extraction).
+* Make sure tubes are airtight and properly aligned with atomizers.
+
+**Performance & Optimization**
+* Limit the number of recorded path points if performance drops (e.g., reduce from 20 to 10).
+* Increase the distance between point recordings. 
+* Remove debug spheres once testing is finished.
+
+## Safety notes
+* Avoid prolonged continuous atomization to prevent irritation.
+* Mind the type of odors you use and that they are safe for inhalation (use skin-safe, non-toxic aromas only.)
+* Always test odors at low intensity before extended sessions.
+* Clean the device regularly to prevent residue buildup.
+
+## Odor suggestions
+For the odor design, choose two clearly distinguishable scents that are safe to inhale and intended for aroma diffusers. A light, neutral odor (such as pine or a cold, fresh note) works well for path-following and should feel subtle, distant, and slightly unnatural. The danger odor should be sharper and slightly unsettling; smoky or metallic-like notes can create tension without being overpowering. Keep diffusion short and pulsed to avoid saturation and prolonged exposure. The goal is to make the player sense the threat before they see it, without causing discomfort.
+
+## Final Look
 
 
