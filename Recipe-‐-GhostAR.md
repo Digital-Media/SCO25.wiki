@@ -23,7 +23,7 @@ This part will guide you through setting up Meta Quest 3 for development with Un
 1. Go to the **Developer** tab and enable **Developer Runtime Features**, **Passthrough via Meta Horizon Link** and **Scene Data**.
 1. When putting on your HMD and you are asked to allow **USB debugging**, choose **Always allow from this computer**.
 
-<img width="719" height="503" alt="meta_horizon_app" src="https://github.com/user-attachments/assets/4c404e6b-adfe-4b6e-9ebb-15e50dc6fe3c" />
+<img width="719" height="503" alt="meta_horizon_app" src="https://github.com/user-attachments/assets/f8242047-7b03-40f6-89f1-60f42443f515" />
 
 # Unity Setup
 This section is about setting up the Unity Project.
@@ -35,7 +35,8 @@ This section is about setting up the Unity Project.
 
 ## Install Required SDKs
 1. From Unity Asset Store install **Meta XR All-in-One SDK** by going to the asset store page and click **Add to My Assets**: https://assetstore.unity.com/packages/tools/integration/meta-xr-all-in-one-sdk-269657
-<img width="934" height="527" alt="metaallinone" src="https://github.com/user-attachments/assets/9992fd85-ca3b-4221-96ed-e27c61739ebc" />
+
+<img width="934" height="527" alt="metaallinone" src="https://github.com/user-attachments/assets/b051b02a-530e-4ed2-a3e8-256fdb04a1cb" />
 
 1. Go to **Edit > Project Settings > XR Plug-in Management** and install it.
 1. When installed, select either **OpenXR** or **Oculus** as plug-In provider. You will find OpenXR in many tutorials (even from Meta, e.g. https://developers.meta.com/horizon/documentation/unity/unity-passthrough-tutorial/), which is why I went with OpenXR. However, new features might take some time to get to OpenXR.
@@ -56,7 +57,8 @@ Create a new scene - this is where we will work from now on.
 1. Set **Tracking Origin Type** to **Stage**. This prevents the user from recentering the view with the meta button by accident. 
 1. Under **Quest Features > General**, you can choose the option **Supported** or **Required** for **Passthrough Support**.
 1. Under **Insight Passthrough & Guardian Boundary**, you should enable the option **Enable Passthrough**.
-<img width="438" height="646" alt="ovrmanager" src="https://github.com/user-attachments/assets/fc114783-3353-462f-b18d-368af4689789" />
+
+<img width="438" height="646" alt="ovrmanager" src="https://github.com/user-attachments/assets/c5b98461-dacb-4ac3-8290-5f5bfa038470" />
 
 1. Go to **Meta XR Tools > Building Blocks**, search for **Passthrough** and add it by clicking **Add Block**. 
 1. Select the Passthrough block and in Inspector, go to the **OVRPassthroughLayer** script.
@@ -169,8 +171,7 @@ public class Bullet : MonoBehaviour
 ## Menu Scenes
 In the beginning, the player will spawn in an introduction scene with text explaining the game. The player is prompted to shoot the ghost to start the game and become familiar with this mechanic. After shooting the ghost or being killed by it, the player will spawn another menu scene with a different text depending on the outcome. When creating the scenes, do not forget to add the scenes to scene management under **Edit > Build Profiles > Scene List > Add open Scenes**. 
 
-<img width="788" height="401" alt="scenemanager" src="https://github.com/user-attachments/assets/a85b4d1f-3f6e-49c8-bcc2-017ef8103b39" />
-
+<img width="788" height="401" alt="scenemanager" src="https://github.com/user-attachments/assets/6fe2206f-63aa-42d7-9417-437edee0816e" />
 
 1. To create the menu scenes, add a canvas with rendermode **World Space** and a size of 0.002, with a panel as a child. 
 1. Add text as a child of the panel and write the introduction to the game. 
@@ -471,7 +472,7 @@ The device responsible for emitting the odors was originally developed by: https
 ## 3D printing
 To print the parts, use **Nebula-Complete.stl**. Make sure to include a second tube + holding for the odors since there is only one side in this file. This can be done in Blender or any other 3d software. When printing, use either PETG for humidity resistance, or you can also use PLA. Avoid using ABS because it could cause skin irritation.
 
-<img width="560" height="433" alt="cad" src="https://github.com/user-attachments/assets/ac4d3094-bc32-4e66-b19e-ce7525fcb4bb" />
+<img width="560" height="433" alt="cad" src="https://github.com/user-attachments/assets/2246bd16-c9cf-499e-92c2-d376115a0901" />
 
 ## Components
 This is a list of the components you need:
@@ -498,7 +499,8 @@ A wiring diagram is provided by the original developers under **electronic_wirin
 1. Solder together all **GND** pins, along with an additional wire that will connect to the Arduino’s **GND** pin.
 
 Place the Arduino and the transistor into the left chamber, aligning the Arduino’s USB port with the opening in the 3D-printed part. Ensure the transistor does not come into contact with any metallic components on the Arduino.
-<img width="1000" alt="device" src="https://github.com/user-attachments/assets/e7ec48c0-5edd-4445-a64d-221ed08e0367" />
+
+<img width="8000" height="4500" alt="device" src="https://github.com/user-attachments/assets/959965ac-d567-44f2-aba8-6de74f8a0847" />
 
 In case you want to test the wiring, which is highly recommended since soldering was done multiple times, the following script can be used to test the setup. It loops through all the components and activates them one by one. The fans are easy to see if they work or not; the atomizers make a low volume high pitch sound when active. Upload the code to the Arduino using an appropriate tool like Arduino IDE. 
 1. Connect the Arduino to your PC via cable and configure the right board by downloading **Arduino (mega)AVR Boards** and selecting **Arduino Nano Every**. 
@@ -882,8 +884,6 @@ void loop()
 <img width="800" alt="odor_device" src="https://github.com/user-attachments/assets/12d0f538-f2a3-4f7a-a267-e4bb3facfd16" />
 <img width="800" alt="odor_device_fans" src="https://github.com/user-attachments/assets/08490fb7-a72a-4276-9c60-1b25b5a9515e" />
 <img width="800" alt="odor_device_side" src="https://github.com/user-attachments/assets/11f467eb-a69f-4600-96ab-3ce9807902eb" />
-
-
 
 ## Unity
 To integrate the odor diffusion into Unity, download the latest Unity package from the release section: https://github.com/liris-xr/Nebula-Core/releases. 
