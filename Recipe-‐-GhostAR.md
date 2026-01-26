@@ -204,8 +204,7 @@ public class MenuHandler : MonoBehaviour
     }
 }
 ```
-
-<img width="405" height="221" alt="menu" src="https://github.com/user-attachments/assets/e4905d5b-41d8-4152-8a8d-4e9458c0ef8d" />
+<img width="827" height="514" alt="Screenshot 2026-01-26 212112" src="https://github.com/user-attachments/assets/e57f1373-ac70-40bb-90ae-d29bf85ebcd7" />
 
 ## NavMesh
 The aim of the navmesh system is to create a random path for the ghost. It would also be sufficient to just calculate a random point and move the agent via code by changing the position values of the transform component. However, using a NavMeshAgent ensures that the ghost follows a valid, continuous path within the navigable area, producing smoother and more realistic movement, especially when following the player. It also allows the system to scale easily if obstacles or more complex environments are introduced later. With the current setup of the plane, it might be a bit overkill, but this allows the system to scale better for more complex scenarios.
@@ -880,6 +879,11 @@ void loop()
   }
 }
 ```
+<img width="800" alt="odor_device" src="https://github.com/user-attachments/assets/12d0f538-f2a3-4f7a-a267-e4bb3facfd16" />
+<img width="800" alt="odor_device_fans" src="https://github.com/user-attachments/assets/08490fb7-a72a-4276-9c60-1b25b5a9515e" />
+<img width="800" alt="odor_device_side" src="https://github.com/user-attachments/assets/11f467eb-a69f-4600-96ab-3ce9807902eb" />
+
+
 
 ## Unity
 To integrate the odor diffusion into Unity, download the latest Unity package from the release section: https://github.com/liris-xr/Nebula-Core/releases. 
