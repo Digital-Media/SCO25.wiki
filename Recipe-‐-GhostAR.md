@@ -1,5 +1,5 @@
 # Overview
-
+This application is a mixed-reality ghost hunting experience for Meta Quest 3 that blends virtual gameplay with the user’s real environment through passthrough. The central mechanic focuses on locating a moving ghost by following scent-based trails, which provide spatial cues about its recent path and position. As proximity changes, the ghost’s visibility and behavior adapt, transitioning from a hidden presence to an active threat. After tracking the ghost through the environment, the interaction involves shooting the ghost with a handheld virtual weapon, integrating movement, perception, and olfactory feedback.
 
 # Meta Headset Setup
 This part will guide you through setting up Meta Quest 3 for development with Unity.
