@@ -1169,6 +1169,10 @@ Now we can build the app and run it on the Quest.
 ## Odor suggestions
 For the odor design, choose two clearly distinguishable scents that are safe to inhale and intended for aroma diffusers. A light, neutral odor (such as pine or a cold, fresh note) works well for path-following and should feel subtle, distant, and slightly unnatural. The danger odor should be sharper and slightly unsettling; smoky or metallic-like notes can create tension without being overpowering. Keep diffusion short and pulsed to avoid saturation and prolonged exposure. The goal is to make the player sense the threat before they see it, without causing discomfort.
 
-## Final Look
+## Insights
+
+https://github.com/user-attachments/assets/aa279b9c-40ef-4a52-85f2-9815cd4943ba
+
+
 
 
