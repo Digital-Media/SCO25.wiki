@@ -1173,6 +1173,8 @@ For the odor design, choose two clearly distinguishable scents that are safe to 
 
 https://github.com/user-attachments/assets/aa279b9c-40ef-4a52-85f2-9815cd4943ba
 
+_Disclaimer: Due to the low outdoor temperatures in Trondheim this January (−10°C and below), the clips were filmed indoors, as such conditions are not safe for the Meta Quest 3. The room size is not ideal, but it should show the idea._
+
 
 
 
