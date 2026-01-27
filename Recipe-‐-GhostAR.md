@@ -1169,6 +1169,7 @@ Now we can build the app and run it on the Quest.
 * Confirm that the bullet collider is set to Is Trigger.
 * Confirm that the ghost GameObject has the tag "Ghost".
 * Make sure the bullet prefab contains a Rigidbody and is not marked as kinematic.
+* Make sure that you use the new input system.
 
 **Scene transitions not working**
 * Double-check that all scenes are added to Build Profiles > Scene List in the correct order.
