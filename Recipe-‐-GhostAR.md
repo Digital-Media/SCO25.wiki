@@ -120,26 +120,57 @@ The goal of the game is to shoot the ghost. We already placed the gun and parent
 
 ```csharp
 using UnityEngine;
+using UnityEngine.XR;
 
 public class Gun : MonoBehaviour
 {
-
+    [Header("References")]
     [SerializeField] private GameObject _bulletPrefab;
     [SerializeField] private Transform _firePoint;
 
+    [Header("Gun Settings")]
+    [SerializeField] private float bulletSpeed = 30f;
+    [SerializeField] private float bulletLifetime = 5f;
+    [SerializeField] private float fireRate = 0.25f; // seconds between shots
+
+    private InputDevice rightHand;
+    private bool lastTriggerState = false;
+    private float nextFireTime = 0f;
+
+    void Start()
+    {
+        rightHand = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+    }
+
     void Update()
     {
-        if (OVRInput.GetDown(OVRInput.Button.PrimaryIndexTrigger))
-        {
-            GameObject bullet = Instantiate(_bulletPrefab, _firePoint.position, _firePoint.rotation);
-            Rigidbody rb = bullet.GetComponent<Rigidbody>();
-            if (rb != null)
-            {
-                rb.linearVelocity = _firePoint.forward * 30f;
-            }
-            Destroy(bullet, 5f);
-        }
+        // Reacquire device if tracking was lost
+        if (!rightHand.isValid)
+            rightHand = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
+        if (rightHand.TryGetFeatureValue(CommonUsages.triggerButton, out bool currentTriggerState))
+        {
+            bool triggerDownThisFrame = currentTriggerState && !lastTriggerState;
+
+            // Only fire if:
+            // 1. Button was pressed THIS frame
+            // 2. Fire rate cooldown passed
+            if (triggerDownThisFrame && Time.time >= nextFireTime)
+            {
+                nextFireTime = Time.time + fireRate;
+                Shoot();
+            }
+
+            lastTriggerState = currentTriggerState;
+        }
+    }
+
+    private void Shoot()
+    {
+        GameObject bullet = Instantiate(_bulletPrefab, _firePoint.position, _firePoint.rotation);
+        Rigidbody rb = bullet.GetComponent<Rigidbody>();
+        rb.linearVelocity = _firePoint.forward * bulletSpeed;
+        Destroy(bullet, bulletLifetime);
     }
 }
 ```
@@ -151,11 +182,12 @@ using UnityEngine.SceneManagement;
 
 public class Bullet : MonoBehaviour
 {
+
     private void OnTriggerEnter(Collider other)
     {
         if (other.tag == "Ghost")
         {
-            if (SceneManager.GetActiveScene().buildIndex == 0)  // currently in menu
+            if (SceneManager.GetActiveScene().buildIndex == 0 || SceneManager.GetActiveScene().buildIndex == 2)  // currently in menu
             {
                 SceneManager.LoadScene(1);
             } 
@@ -167,7 +199,6 @@ public class Bullet : MonoBehaviour
         }
     }
 }
-
 
 ```
 
