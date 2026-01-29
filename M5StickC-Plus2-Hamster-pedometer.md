@@ -174,6 +174,8 @@ if ($type === 'live') {
         exit;
     }
 ```
+<img width="538" height="443" alt="grafik" src="https://github.com/user-attachments/assets/08393088-5018-41eb-8ba2-17d14b385161" />
+
 **stored values in the db**
 
 ## Frontend
