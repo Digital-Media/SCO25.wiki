@@ -48,7 +48,7 @@ Hardware:
 2. Drag ZIP-Archive into the Project (don't unzip it)
 ## Adding the VPS Location to the scene
 3. In the ARLocationManager component click "Add AR Location" <br> <br>
-<img width="654" height="78" alt="image" src="https://github.com/user-attachments/assets/81618453-a128-49bd-89a4-3ca95fe78fa2" /> <br> <img width="1250" height="700" alt="image" src="https://github.com/user-attachments/assets/09ebc8f8-5e46-40dc-9190-5a7af9100d76" />
+<img width="654" height="78" alt="image" src="https://github.com/user-attachments/assets/81618453-a128-49bd-89a4-3ca95fe78fa2" /> <br> <img width="1250" height="600" alt="image" src="https://github.com/user-attachments/assets/09ebc8f8-5e46-40dc-9190-5a7af9100d76" />
 
 
 # Occlusion and Meshing Setup
