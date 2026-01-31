@@ -36,7 +36,8 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 * > VPS Status : active
 2. Drag ZIP-Archive into the Project (don't unzip it)
 3. In the ARLocationManager component click "Add AR Location" <br> <br>
-<img width="654" height="78" alt="image" src="https://github.com/user-attachments/assets/81618453-a128-49bd-89a4-3ca95fe78fa2" /> <br>
+<img width="654" height="78" alt="image" src="https://github.com/user-attachments/assets/81618453-a128-49bd-89a4-3ca95fe78fa2" /> <br> <img width="1250" height="700" alt="image" src="https://github.com/user-attachments/assets/09ebc8f8-5e46-40dc-9190-5a7af9100d76" />
+
 
 # Occlusion and Meshing Setup
 1. To the Main Camera under XR Orgin > Camera Offset add the ArOcclusionManager component
@@ -47,9 +48,10 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 * > Add ArMeshManager and Lightship Meshing Extension component
 3. Create MeshChunk
 * > Create a new Empty
-* > Name it MeshChunk
+* > Name it "MeshChunk"
 * > Add a Mesh Filter and Mesh Collider component
 * > Drag the GameObject to the Asset Window to make it a Prefab
+* > Delete the GameObject in the hierarchy
 4. Assign the Prefab to Mesh Prefab (in the ArMeshManager component) <br>
 <img width="671" height="186" alt="image" src="https://github.com/user-attachments/assets/8ffcf60b-5543-4b9b-a767-a47426eaab40" />
 
@@ -222,12 +224,14 @@ public class Player : MonoBehaviour
 * > Assign it in the Player Input component
 * > In the Player Input component set Behavior to "Invoke Unity Events"
 * > Setup the Events: <br> <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
-3. Create a Projectile
+3. Create a Player Projectile
 * > Create a new Empty
-* > Name it PlayerProjectile
+* > Name it "PlayerProjectile"
 * > Add a Sphere Collider, Rigidbody and Projectile (script) component
 * > Set the Radius of the Sphere Collider to 0.2 <br>
 * > Projectile Settings: <br> <br> <img width="673" height="233" alt="image" src="https://github.com/user-attachments/assets/145ee59c-3546-4df3-b2cd-e040fd0ee470" />
+* > Create a new Layer "PlayerProjectile" and assign it to the Projectile
+* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
 * > Create a visual effect for the Projectile
 * > Create a Particle System Prefab and assign it to Impact VFX
 
@@ -276,7 +280,12 @@ public class Projectile : MonoBehaviour
             damageable.TakeDamage(damage);
         }
 
-        if (impactVfx != null) Instantiate(impactVfx, collision.GetContact(0).point, Quaternion.Euler(collision.GetContact(0).normal));
+        if (impactVfx != null) 
+            Instantiate(
+                impactVfx,
+                collision.GetContact(0).point,
+                Quaternion.Euler(collision.GetContact(0).normal)
+            );
         Destroy(gameObject);
     }
 
@@ -292,7 +301,147 @@ public class Projectile : MonoBehaviour
 }
 ```
 * > Drag the GameObject to the Asset Window to make it a Prefab
+* > Delete the GameObject in the hierarchy
 * > Assign the Projectile Prefab to the PlayerGun (script) component
+
+# Enemy Setup
+1. Create Enemy Orb
+* > Right click your AR Location under XR Orgin -> Create Empty
+* > Name the new Empty "EnemyOrb"
+* > Add Sphere Collider. Rigidbody, EnemyOrb (script), EnemySpawner (script) and Health (script) component
+* > Set the Radius of the Sphere Collider to 0.2
+* > Position the Enemy Orb where you want it at the AR Location
+* > Setup Empty Transform as "Hiding spots" around the AR Location
+* > Assign the "Hiding spots" to the Hiding Spots array in the EnemyOrb component <br> <br> <img width="673" height="180" alt="image" src="https://github.com/user-attachments/assets/9cf5a9ba-f555-4e76-a056-36b374f494c6" /> <br>
+* > Create visuals for the EnemyOrb
+* > Example: <br> <br> <img width="1071" height="582" alt="image" src="https://github.com/user-attachments/assets/798df438-5de6-4d91-993e-3f08beb37b81" />
+
+Code for EnemyOrb:
+```
+using UnityEngine;
+
+[RequireComponent (typeof(Rigidbody), typeof(Health), typeof(EnemySpawner))]
+public class EnemyOrb : MonoBehaviour
+{
+    [SerializeField] private int damageToHideThreshold = 5;
+    [SerializeField] private float moveSpeed = 5f;
+
+    [SerializeField] private Transform[] hidingSpots;
+
+    private int _damageTakenSinceLastHidden;
+    bool _wasHit;
+
+    private Rigidbody _rb;
+    private Transform _currentHidingSpot;
+    private Vector3 _startPos;
+    private Health _healthComponent;
+    private EnemySpawner _enemySpawner;
+
+    void Start()
+    {
+        _rb = GetComponent<Rigidbody>();
+        _healthComponent = GetComponent<Health>();
+        _enemySpawner = GetComponent<EnemySpawner>();
+
+        if (_rb == null) return;
+
+        _rb.useGravity = false;
+
+        _healthComponent.OnTakeDamage += HandleHit;
+        _healthComponent.OnDeath += Die;
+
+        _startPos = transform.localPosition;
+
+        GameManager.Instance.OnGameRestart += ResetOrb;
+    }
+
+    private void OnDestroy()
+    {
+        _healthComponent.OnTakeDamage -= HandleHit;
+        _healthComponent.OnDeath -= Die;
+        GameManager.Instance.OnGameRestart -= ResetOrb;
+    }
+
+    void Update()
+    {
+        if (!_healthComponent.GetInvulnerbility()) return;
+
+        if (Vector3.Distance(transform.position, _currentHidingSpot.position) < 1f)
+        {
+            _healthComponent.SetInvulnerbility(false);
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (_currentHidingSpot == null) return;
+
+        if (Vector3.Distance(_rb.position, _currentHidingSpot.position) < 0.05f)
+        {
+            _rb.linearVelocity = Vector3.zero;
+            _rb.position = _currentHidingSpot.position;
+        }
+    }
+
+    private void Die()
+    {
+        _enemySpawner.DestroyAllEnemies();
+        
+        gameObject.SetActive(false);
+        GameManager.Instance.Win();
+    }
+
+    private void HandleHit(int health)
+    {
+        if (!_wasHit)
+        {
+            _wasHit = true;
+            _enemySpawner.ActivateSpawner();
+        }
+
+        _damageTakenSinceLastHidden++;
+        if (_damageTakenSinceLastHidden >= damageToHideThreshold)
+        {
+            _damageTakenSinceLastHidden = 0;
+            Hide();
+        }
+    }
+
+    private void Hide()
+    {
+        _healthComponent.SetInvulnerbility(true);
+        int hidingSpotIndex = Random.Range(0, hidingSpots.Length - 1);
+
+        _currentHidingSpot = hidingSpots[hidingSpotIndex];
+
+        Vector3 dir = (_currentHidingSpot.position - _rb.position).normalized;
+        _rb.linearVelocity = dir * moveSpeed;
+    }
+
+    private void ResetOrb()
+    {
+        _enemySpawner.DestroyAllEnemies();
+        _enemySpawner.ResetSpawner();
+        _wasHit = false;
+        _damageTakenSinceLastHidden = 0;
+        _healthComponent.ResetHealth();
+
+        transform.localPosition = _startPos;
+        transform.rotation = Quaternion.identity;
+
+        gameObject.SetActive(true);
+    }
+}
+```
+2. Create Enemy Drone
+* > Create a new Empty
+* > Name it "EnemyDrone"
+* > Add a Sphere Collider, Rigidbody, Health (script) and EnemyDrone (script) component
+* > Set the Radius of the Sphere Collider to 0.4
+* > Set the Health to a lower value like 2
+3. Create an Enemy Projectile
+
+
 
 
 
