@@ -1203,4 +1203,8 @@ public class DrumPropertyControl : MonoBehaviour
     *   **Delete Drum:** Make fists with both hands and hold.
 
 ## 5. Final Showcase
-TODO
+Due to the limitations of the Meta Quest 2 I used for this project, I couldn't manage to record the passthrough image.
+
+https://github.com/user-attachments/assets/01124e7f-68ec-484d-b9b5-a1dee62d46ec
+
+
