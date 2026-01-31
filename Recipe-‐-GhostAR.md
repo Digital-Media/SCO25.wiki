@@ -175,7 +175,7 @@ public class Gun : MonoBehaviour
 }
 ```
 
-Next, we need to create a **Bullet** script that checks whether the bullet hits the ghost and loads scenes accordingly.
+Next, we need to create a **Bullet** script that checks whether the bullet hits the ghost and loads scenes accordingly. Drag the script onto the Bullet prefab and make sure that on the collider component **Trigger** is checked.
 ```csharp
 using UnityEngine;
 using UnityEngine.SceneManagement;
