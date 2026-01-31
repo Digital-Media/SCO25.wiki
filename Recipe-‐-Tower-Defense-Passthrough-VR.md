@@ -87,3 +87,108 @@ Setting up the `Effect Mesh` with a transparent material, enabling collisions an
 3. Enable  `Colliders`
 4. Disable `Cast Shadows`
 5. Under `Labels` select `Everthing`
+
+# Implementation
+This section details the actual game logic implementation.
+## NavMeshBaker
+1. In the toolbar select `GameObject > Create Empty` and call it `NavMeshBaker`
+2. In the Inspector press `Add Component` search for `NavMesh Surface` and add it.
+3. Go to `Agent Type > Open Agent Settings`
+4. Add a new agent to the list, call it `Enemy` and adjust the following settings:
+	- `Radius`: `0.05`
+	- `Height`: `0.1`
+	- `Step Height`: `0.08`
+	- `Max Slope`: `60`
+	- `Drop Height`: `10`
+5. Go back to the `NavMeshBaker` object.
+6. At the top, select `Layer > Add Layer... ` and add `NavMesh` to index `6`
+7. In the Inspector, go to `NavMeshSurface` and set the following settings:
+	- `Agent Type`: `Enemy`
+	- Enable `Generate Links`
+	- Set `Object Collection > Include Layers` to `NavMesh`
+	- Enable `Advanced > Build Height Mesh`
+8. Next press `Add Component` again, enter `NavMeshBaker` and select `New Script > Create and Add`.
+9. Open `NavMeshBaker.cs` and add the following:
+
+```csharp
+using System.Collections;  
+using Meta.XR.MRUtilityKit;  
+using Unity.AI.Navigation;  
+using UnityEngine;  
+using KBCore.Refs;
+  
+[RequireComponent(typeof(NavMeshSurface))]  
+public class NavMeshBaker : ValidatedMonoBehaviour  
+{  
+	[SerializeField, Self] private NavMeshSurface _surface;
+	// Set this to the layer index for the NavMesh  
+    [SerializeField] private int _navMeshLayerIndex = 6; 
+    
+    private NavMeshSurface _surface;
+    
+    private void Start()  
+    {        
+        MRUK.Instance.RegisterRoomCreatedCallback(OnRoomCreated);  
+    }  
+    public void OnRoomCreated(MRUKRoom room)  
+    {        
+	    StartCoroutine(BakeNavMesh(room));  
+    }    
+    
+    private IEnumerator BakeNavMesh(MRUKRoom room)  
+    {        
+	    // Wait for 1 second to ensure all objects are initialized
+	    yield return new WaitForSeconds(3f);   
+  
+        foreach (MRUKAnchor anchor in room.Anchors)  
+        {            
+			anchor.transform.GetChild(0).gameObject.layer = 
+				_navMeshLayerIndex;  
+        }
+                
+		_surface.BuildNavMesh();  
+    }
+}
+```
+
+## Enemies
+We will create an enemy prefab, script and spawner.
+### Download Model
+You can use any model and animation here, but I chose the following:
+1. Go to [Mixamo](https://www.mixamo.com/#/).
+2. In the `Character` selector choose `Doozy`.
+3. If prompted select `USE THIS CHARACTER`.
+4. Go to the `Animation` tab and search for `floating`.
+5. Select the `Floating` animation and press `Download`.
+6. Use `FBX for Unity(.fbx)`, `Without Skin`, `30` Frames per second and `none` for Keyframe reduction.
+7. Import the downloaded file into Unity.
+
+### Create Prefab
+
+1.  Right click into empty space in your `Hierarchy` window and select `GameObject > 3D Object > Capsule`, call the new object `Enemy`.
+2. Select the created object and go to the Inspector.
+3. Via the `Add Component` button add: `Capsule Colldier` and change the following settings:
+	- `Center > Y`: `0.05`
+	- `Radius`: `0.05`
+	- `Height`: `0.1`
+4. Also add the `Rigidbody` component:
+	- Disable `Use Gravity`.
+	- Enable everything under `Constraints > Freeze Position` and `Freeze Rotation`
+5. Add `Nav Mesh Agent`:
+	- `Agent Type`: `Enemy`
+	- `Speed`: `0.1`
+	- `Radius`: `0.05`
+	- `Height`: `0.1`
+6. Now add a new Script and call it `Enemy`.
+7. Open `Enemy.cs` and add the following:
+
+```csharp
+using UnityEngine;  
+  
+public class Enemy : MonoBehaviour  
+{  
+    public int damage = 5;  
+    public int health = 20;  
+    public int coinsOnDeath = 10;  
+}
+```
