@@ -789,7 +789,7 @@ The drum prefab uses a custom URP Shader Graph to create a glowing "rim" effect.
         *   Smoothness: 0.5
         *   Ambient Occlusion: 1
     *   *Note: Base Color should be disconnected (or black/grey).*
-<img width="2544" height="450" alt="DrumShader" src="https://github.com/user-attachments/assets/c8ab2fa1-4a1e-48be-b7ac-3dead6e193b1" />
+<img src="https://github.com/user-attachments/assets/c8ab2fa1-4a1e-48be-b7ac-3dead6e193b1" width="800" alt="DrumShader Graph" />
 
 
 **B. Creating the Material**
@@ -818,11 +818,22 @@ The drum prefab uses a custom URP Shader Graph to create a glowing "rim" effect.
 5.  Add a `MeshCollider` (Convex: Unchecked, Is Trigger: Unchecked).
 6.  **Material:** Apply `Mat_Drum` (using `DrumShader`).
 
-<img width="539" height="1254" alt="DrumPrefab_1" src="https://github.com/user-attachments/assets/596f5b86-6fa7-43fa-b10d-7779f8b8a959" />
-<img width="534" height="799" alt="DrumPrefab_2" src="https://github.com/user-attachments/assets/7a1f6176-b446-4fce-b692-9b59cf3926c0" />
-
-
-<img width="489" height="293" alt="DrumPrefab" src="https://github.com/user-attachments/assets/d273c16a-dd7f-4c11-81b3-ed07908e1bd7" />
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/596f5b86-6fa7-43fa-b10d-7779f8b8a959" width="250" alt="Drum Prefab Setup 1" /><br />
+      <em>Inspector Top</em>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/7a1f6176-b446-4fce-b692-9b59cf3926c0" width="250" alt="Drum Prefab Setup 2" /><br />
+      <em>Inspector Bottom</em>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/d273c16a-dd7f-4c11-81b3-ed07908e1bd7" width="250" alt="Drum Prefab View" /><br />
+      <em>Scene View</em>
+    </td>
+  </tr>
+</table>
 
 
 #### `HitRing.cs`
@@ -901,7 +912,7 @@ The Hit Ring uses a procedural Unlit URP Shader Graph to create a sharp, glowing
 4.  **Final Output:**
     *   Connect the final Multiply output to the **Base Color** slot.
     *   Connect the final Multiply output to the **Alpha** slot.
-<img width="2548" height="400" alt="RingShader" src="https://github.com/user-attachments/assets/fb7b05a7-946c-4c3c-b5c9-37fe263d1ace" />
+<img src="https://github.com/user-attachments/assets/fb7b05a7-946c-4c3c-b5c9-37fe263d1ace" width="800" alt="Ring Shader Graph" />
 
 
 **B. Creating and Applying the Material**
@@ -1079,7 +1090,7 @@ A World Space Canvas that appears above the drum.
 3.  Add TextMeshPro elements for Status and Instructions.
 4.  Add an Image (Filled type) for gesture progress feedback.
 
-<img width="314" height="180" alt="DrumConfigUI_Hierarchy" src="https://github.com/user-attachments/assets/2ae9aa8d-513f-475a-85d5-334b31d5491e" />
+<img src="https://github.com/user-attachments/assets/2ae9aa8d-513f-475a-85d5-334b31d5491e" width="350" alt="UI Hierarchy" />
 
 
 #### `DrumPropertyControl.cs`
@@ -1179,7 +1190,7 @@ public class DrumPropertyControl : MonoBehaviour
     *   Adjust drum settings such as size and height.
 
 4.  **Final Project Hierarchy**
-<img width="285" height="411" alt="Project_Hierarchy" src="https://github.com/user-attachments/assets/f8161464-8feb-45fc-af36-2bd9c24ed87f" />
+<img src="https://github.com/user-attachments/assets/f8161464-8feb-45fc-af36-2bd9c24ed87f" width="300" alt="Project Hierarchy" />
 
 ## 4. Usage
 
