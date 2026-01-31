@@ -24,12 +24,10 @@ This part will guide you through setting up Meta Quest 3 for development with Un
 4. Go to the `Developer` tab and enable `Developer Runtime Features`, `Passthrough via Meta Horizon Link` and `Scene Data`.
 5. When putting on your HMD and you are asked to allow **USB debugging**, choose `Always allow from this computer`.
 
-# Quest 3 Room Scan
-
+## Quest 3 Room Scan
 1. When wearing the headset go to `Settings > Environment Setup > Space Setup`
 2. Create a new room and follow the instructions. While scanning the room make sure to scan it very thoroughly, you can keep scanning event after the Quest tells you the scan is finished. 
 3. This process can be repeated after game has been created if you feel like the environment is too basic.
-
 
 # Unity Project Setup
 This section will guide you through setting up your Unity project
@@ -75,7 +73,7 @@ Go to `Meta XR Tools > Building Blocks` and add the following Building Blocks:
 5. Make sure that the option Placement is set to `Underlay`.
 
 ## Effect Mesh Setup
-
+Setting up the `Effect Mesh` with a transparent material, enabling collisions and including all `Labels`.
 ### Create Transparent Material
 1. In the `Project` window, right click, press `Create > Material`.
 2. Call it `FullyTransparent`.
@@ -89,13 +87,3 @@ Go to `Meta XR Tools > Building Blocks` and add the following Building Blocks:
 3. Enable  `Colliders`
 4. Disable `Cast Shadows`
 5. Under `Labels` select `Everthing`
-
-## Scene
-
-
-Create transparent material for room mesh:
-1. Right click into project window: `Create` > `Material`
-2. Select the material and in the inspector window change the shader: `Universal Render Pipeline` > `Unlit`
-3. Set the `Suface Type` to `Transparent`
-4. Change the `Base Map` alpha to `0`
-5. On the `Effect Mesh` script: assign the new material to `Mesh Material`
