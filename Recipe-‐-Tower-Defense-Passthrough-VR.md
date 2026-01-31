@@ -153,7 +153,7 @@ public class NavMeshBaker : ValidatedMonoBehaviour
 
 ## Enemies
 We will create an enemy prefab, script and spawner.
-### Download Model
+### Download and setup Model
 You can use any model and animation here, but I chose the following:
 1. Go to [Mixamo](https://www.mixamo.com/#/).
 2. In the `Character` selector choose `Doozy`.
@@ -162,6 +162,16 @@ You can use any model and animation here, but I chose the following:
 5. Select the `Floating` animation and press `Download`.
 6. Use `FBX for Unity(.fbx)`, `Without Skin`, `30` Frames per second and `none` for Keyframe reduction.
 7. Import the downloaded file into Unity.
+8. In Unity select the imported file and go to the Inspector.
+9. In the `Rig` section: Set `Animation Type` to `Humanoid`, `Avatar Definition` to `Create From This Model`.
+10. In the `Animation` section: Go to `Clips` and select the right one (mine was the second one and called "mixamo.com"). Check in the preview if its the right animation.
+11. Rename it to `Floating` and enable `Loop Time`.
+12. Press `Apply` at the bottom.
+13. In the `Materials` section: Press `Extract Textures`.
+14. Create a new material in your project and call it `EnemyHumanoid`. 
+15. For the shader, at the top of the Inspector, select `EnvironmentDepth > OcclusionLit`.
+16. Assign the extracted diffuse texture (`Ch19_1001_Diffuse`) to the `Albedo (RGB)` texture.
+17. Back in the model file under `Materials`: Assign the newly created `EnemyHumanoid ` to `Ch19_Body`.
 
 ### Create Prefab
 
