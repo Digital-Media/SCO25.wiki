@@ -526,6 +526,9 @@ public class Base : MonoBehaviour
 10. In the model, delete the surrounding planes, rocks, flowers and plants.
 11. Drag the `Base` object into the `Project` window to create a prefab and delete the scene version of it.
 12. If you want the castle to also be occluded you need to create a custom material for all the objects with the `OcclusionLit` shader.
+
+<img width="873" height="755" alt="image" src="https://github.com/user-attachments/assets/37080c9c-7bee-4a5e-8287-9f5e1f2e5961" />
+
 ### Placement
 1. In the toolbar select `GameObject > Create Empty` and call it `ManualBasePlacement`.
 2. In the Inspector press `Add Component`, enter `ManualBasePlacement` and select `New Script > Create and Add`.
@@ -722,6 +725,9 @@ public class Tower : MonoBehaviour
 15. At the top, select `Layer > Add Layer... ` and add `Enemy`
 16. Assign this layer for the `Enemy Layer` field for the `Tower` script.
 17. Drag the `Tower` object into the `Project` window to create a prefab and delete the scene version of it.
+
+<img width="600" height="808" alt="image" src="https://github.com/user-attachments/assets/6e0fbd9c-4f4a-4caf-8cfb-f7ebf7bd0f1f" />
+
 ### Placement
 1. In the toolbar select `GameObject > Create Empty` and call it `TowerPlacement`.
 2. In the Inspector press `Add Component`, enter `TowerPlacement` and select `New Script > Create and Add`.
