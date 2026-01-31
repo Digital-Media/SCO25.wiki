@@ -34,7 +34,7 @@ This cookbook documents the creation of a **Mixed Reality Beer Pong** game for M
 4. *Troubleshooting:* Verify that the OpenXR runtime is active and set to Oculus
 
 <!-- IMAGE: image2.png - Meta Quest Link Settings showing Developer Runtime Features and Passthrough enabled -->
-<img width="1920" height="1080" alt="image2" src="https://github.com/user-attachments/assets/0ca9aaee-6bb6-4d5d-aff3-720cc5f3c3a1" />
+<img width="1920" alt="image2" src="https://github.com/user-attachments/assets/0ca9aaee-6bb6-4d5d-aff3-720cc5f3c3a1" />
 
 ---
 
@@ -52,7 +52,7 @@ Open the Unity Asset Store (or Package Manager) and install the following essent
 * **Meta XR Interaction SDK OVR Integration:** Bridges the Interaction SDK with the Core SDK
 
 <!-- IMAGE: image3.png - Unity Package Manager showing installed Meta XR packages -->
-<img width="1920" height="1080" alt="image3" src="https://github.com/user-attachments/assets/6756fe8c-4ad1-480c-a4cc-21a68b370c2f" />
+<img width="1920" alt="image3" src="https://github.com/user-attachments/assets/6756fe8c-4ad1-480c-a4cc-21a68b370c2f" />
 
 
 ---
@@ -72,7 +72,7 @@ Open the Unity Asset Store (or Package Manager) and install the following essent
 3. Drag **OVRCameraRig** into the scene. This replaces the standard camera and handles head tracking automatically
 
 <!-- IMAGE: image4.png - OVRCameraRig in scene hierarchy -->
-<img width="1920" height="1080" alt="image4" src="https://github.com/user-attachments/assets/be1cd4d8-5cbb-4a12-850f-cfb50e19c722" />
+<img width="1920" alt="image4" src="https://github.com/user-attachments/assets/be1cd4d8-5cbb-4a12-850f-cfb50e19c722" />
 
 
 ---
@@ -99,7 +99,7 @@ Open the Unity Asset Store (or Package Manager) and install the following essent
    * Hand Grab Interactable
 
 <!-- IMAGE: image5.png - Hand tracking setup with interactable objects -->
-<img width="1920" height="1080" alt="image5" src="https://github.com/user-attachments/assets/2040e983-1d89-4d0f-b955-690335fa2c0e" />
+<img width="1920" alt="image5" src="https://github.com/user-attachments/assets/2040e983-1d89-4d0f-b955-690335fa2c0e" />
 
 
 ---
@@ -142,7 +142,7 @@ The Meta MR Utility Kit replaces the deprecated OVR Scene Manager and provides m
    * Set **Scene API** settings to automatically load room data
 
 <!-- IMAGE: image6.png - MRUK component configuration -->
-<img width="1920" height="1080" alt="image6" src="https://github.com/user-attachments/assets/3daf5411-1a9a-4efd-acfb-92f85838d403" />
+<img width="1920" alt="image6" src="https://github.com/user-attachments/assets/3daf5411-1a9a-4efd-acfb-92f85838d403" />
 
 
 #### Configure OVRManager for Scene Support:
@@ -229,7 +229,7 @@ Processing: TABLE | Label: TABLE
 * Surfaces should align with real-world tables, walls, and desks
 
 <!-- IMAGE: image7.png - Debug visualization showing detected room surfaces -->
-<img width="1920" height="1080" alt="image7" src="https://github.com/user-attachments/assets/9e8254b5-f07e-4206-b4b8-acc7cd95e07c" />
+<img width="1920" alt="image7" src="https://github.com/user-attachments/assets/9e8254b5-f07e-4206-b4b8-acc7cd95e07c" />
 
 
 ---
@@ -244,7 +244,7 @@ Processing: TABLE | Label: TABLE
 3. Add a collider to ensure physical interactions with balls
 
 <!-- IMAGE: image8.png - Red cup prefab setup -->
-<img width="1920" height="1080" alt="image8" src="https://github.com/user-attachments/assets/70d975c8-b66c-4ab7-bbef-fc38a335fb84" />
+<img width="1920" alt="image8" src="https://github.com/user-attachments/assets/70d975c8-b66c-4ab7-bbef-fc38a335fb84" />
 
 
 ### Cup Rack Manager Script
@@ -262,9 +262,9 @@ Create `CupRackManager.cs` to handle spawning and arranging cups.
 * Allows real-time toggling between formations during Play Mode to verify spacing and rotation
 
 <!-- IMAGE: image9.png and image10.png - Cup formations showing different arrangements -->
-<img width="1367" height="769" alt="image9" src="https://github.com/user-attachments/assets/30efa56c-64de-4519-94c5-bf465a9e88dd" />
+<img width="1367" alt="image9" src="https://github.com/user-attachments/assets/30efa56c-64de-4519-94c5-bf465a9e88dd" />
 
-<img width="1385" height="779" alt="image10" src="https://github.com/user-attachments/assets/47dc0363-312f-4878-b53d-cc51d030b6ee" />
+<img width="1385" alt="image10" src="https://github.com/user-attachments/assets/47dc0363-312f-4878-b53d-cc51d030b6ee" />
 
 
 ---
@@ -307,7 +307,7 @@ Implement a "Pinch to Select" workflow using `TableSelector.cs`.
 **Interaction:** Pinching while looking at a table triggers `InitializeGameOnTable()`, spawning the rack and ball instantly on that specific surface.
 
 <!-- IMAGE: image11.png - Table selection with hand tracking -->
-<img width="1920" height="1080" alt="image11" src="https://github.com/user-attachments/assets/acd34def-f392-4da2-9508-a2a7334b19e9" />
+<img width="1920" alt="image11" src="https://github.com/user-attachments/assets/acd34def-f392-4da2-9508-a2a7334b19e9" />
 
 
 ---
@@ -337,7 +337,7 @@ Remove custom scripts and rely on stable SDK components:
   * *Function:* Ensures that when the user releases/throws the ball, the velocity of the hand is transferred to the ball's Rigidbody
 
 <!-- IMAGE: image12.png - Ball physics and grabbable component setup -->
-<img width="1920" height="1080" alt="image12" src="https://github.com/user-attachments/assets/a536298f-2614-4bd0-962c-2ea8917e88cc" />
+<img width="1920" alt="image12" src="https://github.com/user-attachments/assets/a536298f-2614-4bd0-962c-2ea8917e88cc" />
 
 
 ---
@@ -359,7 +359,7 @@ Remove custom scripts and rely on stable SDK components:
 **Result:** The system accurately calculates the release speed based on the hand's movement history, allowing for functional throwing arcs.
 
 <!-- IMAGE: image13.png - Hand velocity calculator setup -->
-<img width="1920" height="1080" alt="image13" src="https://github.com/user-attachments/assets/a9beb8d3-83ba-4305-b555-aada89f70df1" />
+<img width="1920" alt="image13" src="https://github.com/user-attachments/assets/a9beb8d3-83ba-4305-b555-aada89f70df1" />
 
 
 ### 2. Ball Stabilization (The "Invisible Corral")
@@ -380,7 +380,7 @@ Remove custom scripts and rely on stable SDK components:
 **Outcome:** The ball tries to roll but hits the invisible walls and stops. The player simply reaches into the open top to grab the ball.
 
 <!-- IMAGE: image14.png - Ball corral setup -->
-<img width="1920" height="1080" alt="image14" src="https://github.com/user-attachments/assets/44b269fb-4b64-492d-b219-2bf9ea1d5600" />
+<img width="1920" alt="image14" src="https://github.com/user-attachments/assets/44b269fb-4b64-492d-b219-2bf9ea1d5600" />
 
 
 ---
@@ -410,9 +410,9 @@ Create a new Physic Material named `PingPongPhysics`.
 3. Assign the `PingPongPhysics` material to the **Material** slot
 
 <!-- IMAGE: image15.png and image16.png - Physics material settings -->
-<img width="1920" height="1080" alt="image15" src="https://github.com/user-attachments/assets/5a5aa8d7-6590-482c-a2ed-1d99a99736db" />
+<img width="1920" alt="image15" src="https://github.com/user-attachments/assets/5a5aa8d7-6590-482c-a2ed-1d99a99736db" />
 
-<img width="1920" height="1080" alt="image16" src="https://github.com/user-attachments/assets/e4370376-7062-4360-a213-1bbde22121fd" />
+<img width="1920" alt="image16" src="https://github.com/user-attachments/assets/e4370376-7062-4360-a213-1bbde22121fd" />
 
 
 ---
@@ -455,7 +455,7 @@ Since the table size changes with every room scan, the game must generate walls 
 * The gameplay loop is now closed; the player never loses the ball
 
 <!-- IMAGE: image17.png - Boundary system visualization -->
-<img width="1920" height="1080" alt="image17" src="https://github.com/user-attachments/assets/97a2f519-dd97-4ffc-ac8e-938868c8f048" />
+<img width="1920" alt="image17" src="https://github.com/user-attachments/assets/97a2f519-dd97-4ffc-ac8e-938868c8f048" />
 
 
 ---
@@ -476,9 +476,9 @@ Since the table size changes with every room scan, the game must generate walls 
 5. **Script:** Attach `CupSensor.cs`
 
 <!-- IMAGE: image18.png and image19.png - Cup sensor setup -->
-<img width="1920" height="1080" alt="image18" src="https://github.com/user-attachments/assets/2973d7d0-c258-4faa-a358-1234ede36af3" />
+<img width="1920" alt="image18" src="https://github.com/user-attachments/assets/2973d7d0-c258-4faa-a358-1234ede36af3" />
 
-<img width="1920" height="1080" alt="image19" src="https://github.com/user-attachments/assets/01e8f433-f27a-49d1-968f-6497416e1694" />
+<img width="1920" alt="image19" src="https://github.com/user-attachments/assets/01e8f433-f27a-49d1-968f-6497416e1694" />
 
 
 ### 2. Scoring Logic (CupSensor.cs)
@@ -525,7 +525,7 @@ Player throws ball → Ball enters cup → Sensor triggers → Cup count drops �
 4. **Spawning:** Update `BeerPongSetup.cs` to instantiate the scoreboard **25cm behind** the cup rack, using `LookAt()` to ensure it faces the player
 
 <!-- IMAGE: image20.png - Scoreboard UI setup -->
-<img width="1920" height="1080" alt="image20" src="https://github.com/user-attachments/assets/f9210e4c-d573-4042-87d7-410b23ff48db" />
+<img width="1920" alt="image20" src="https://github.com/user-attachments/assets/f9210e4c-d573-4042-87d7-410b23ff48db" />
 
 
 ### 3. Logic Integration (The "Goal" Flag)
@@ -548,9 +548,9 @@ Player throws ball → Ball enters cup → Sensor triggers → Cup count drops �
 3. **Stop:** Return early to prevent building an empty rack
 
 <!-- IMAGE: image21.png and image22.png - Game in progress and victory screen -->
-<img width="1920" height="1080" alt="image21" src="https://github.com/user-attachments/assets/91d8a87c-7fa0-4ac1-9ad4-f982a94116e1" />
+<img width="1920" alt="image21" src="https://github.com/user-attachments/assets/91d8a87c-7fa0-4ac1-9ad4-f982a94116e1" />
 
-<img width="1920" height="1080" alt="image22" src="https://github.com/user-attachments/assets/11cd083a-fa42-46c7-b1bf-9af68215f7fc" />
+<img width="1920" alt="image22" src="https://github.com/user-attachments/assets/11cd083a-fa42-46c7-b1bf-9af68215f7fc" />
 
 
 ---
@@ -589,7 +589,7 @@ Player throws ball → Ball enters cup → Sensor triggers → Cup count drops �
 * **Win:** Play `winClip` (Fanfare) when final cup is removed
 
 <!-- IMAGE: image23.png - Audio manager setup -->
-<img width="1920" height="1080" alt="image23" src="https://github.com/user-attachments/assets/5cd88e01-71f8-4e3b-8ee0-dd2d4913a144" />
+<img width="1920" alt="image23" src="https://github.com/user-attachments/assets/5cd88e01-71f8-4e3b-8ee0-dd2d4913a144" />
 
 ---
 
@@ -624,9 +624,9 @@ Navigate to **Player > Other Settings**:
 * **Target Architectures:** Check **ARM64**
 
 <!-- IMAGE: image24.png and image25.png - Build settings -->
-<img width="1920" height="1080" alt="image24" src="https://github.com/user-attachments/assets/462bfb68-9d34-4f91-8135-e2e0d24867a7" />
+<img width="1920" alt="image24" src="https://github.com/user-attachments/assets/462bfb68-9d34-4f91-8135-e2e0d24867a7" />
 
-<img width="1920" height="1080" alt="image25" src="https://github.com/user-attachments/assets/1858fd3b-2b7f-4cce-8e7a-d0249b4aa6ac" />
+<img width="1920" alt="image25" src="https://github.com/user-attachments/assets/1858fd3b-2b7f-4cce-8e7a-d0249b4aa6ac" />
 
 ### 4. Building the APK
 
@@ -636,7 +636,7 @@ Navigate to **Player > Other Settings**:
 4. Wait for Unity to compile (5-10 minutes for first build)
 
 <!-- IMAGE: image26.png - Build process -->
-<img width="1920" height="1080" alt="image26" src="https://github.com/user-attachments/assets/5bdafb0f-5fda-4b1d-a603-4a13a0b466ef" />
+<img width="1920" alt="image26" src="https://github.com/user-attachments/assets/5bdafb0f-5fda-4b1d-a603-4a13a0b466ef" />
 
 ### 5. Deployment (Installing to Headset)
 
@@ -652,6 +652,14 @@ Navigate to **Player > Other Settings**:
 **Source Code:** [GitHub Repository](https://github.com/niloufarmj/SC-CupPong)
 
 **APK Build:** [Google Drive Download](https://drive.google.com/file/d/1lArDQ0j9t6MGJCRhDdklQ_t4mYPbPPbl/view?usp=sharing)
+
+---
+
+## Video Showcase
+
+https://github.com/user-attachments/assets/2702f71b-446f-45e8-9e6e-5bdf790551dc
+
+
 
 ---
 
