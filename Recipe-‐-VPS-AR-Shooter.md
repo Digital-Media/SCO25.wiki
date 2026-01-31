@@ -3,11 +3,14 @@ Software: Unity 6000.2.10f1<br>
 Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/Laptop for Unity
 
 # Project Setup
+## Niantic Lightship dev account
 1. Create a Niantic Lightship dev account: (https://lightship.dev/signin/create-account)
 2. Create a new Project: (https://lightship.dev/account/projects)
+## Unity Project
 3. Create a new Unity Project:
 * > Version 6000.2.10f1
 * > Universal 3D
+## Packages
 4. Install the Niantic SDK Packages:
 * > Click Window (in the top menu) > Package Management > Package Manager
 * > Click + > Add package from git URL [Package](https://github.com/niantic-lightship/ardk-upm.git)
@@ -23,6 +26,7 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 # Scene Setup
 1. Create a new Unity Scene
 2. Delete the Main Camera (in the hierarchy)
+## AR Scene
 3. Add ARSession
 * > Right Click in the hierarchy > Game Object > XR > AR Session
 4. Add XR Origin
@@ -30,18 +34,22 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 5. Add ARLocationManager component to XR Orgin
 
 # Add a real world location
+## Downloading a VPS Location
 1. Download a VPS activated location from the the [Geospatial Browser](https://lightship.dev/account/geospatial-browser)
 * > Location should be near you
 * > You should be able to move 360 degrees around the real world location
 * > VPS Status : active
 2. Drag ZIP-Archive into the Project (don't unzip it)
+## Adding the VPS Location to the scene
 3. In the ARLocationManager component click "Add AR Location" <br> <br>
 <img width="654" height="78" alt="image" src="https://github.com/user-attachments/assets/81618453-a128-49bd-89a4-3ca95fe78fa2" /> <br> <img width="1250" height="700" alt="image" src="https://github.com/user-attachments/assets/09ebc8f8-5e46-40dc-9190-5a7af9100d76" />
 
 
 # Occlusion and Meshing Setup
+## Adding Occlusion
 1. To the Main Camera under XR Orgin > Camera Offset add the ArOcclusionManager component
 * > Settings: <br> <br> <img width="664" height="165" alt="image" src="https://github.com/user-attachments/assets/9770ff39-475b-4bf3-a068-7df50683ee6c" />
+## Adding Meshing
 2. Create MeshManager
 * > Right click XR Orgin -> Create Empty
 * > Name the new Empty "MeshManager"
@@ -56,6 +64,7 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 <img width="671" height="186" alt="image" src="https://github.com/user-attachments/assets/8ffcf60b-5543-4b9b-a767-a47426eaab40" />
 
 # Player and Shooting Setup
+## Create a Player
 1. Create Player
 * > Right click Main Camera under XR Orgin > Camera Offset -> Create Empty
 * > Name the new Empty "Player"
@@ -213,6 +222,7 @@ public class Player : MonoBehaviour
     }
 }
 ```
+## Input Setup
 2. Setup Player Input
 * > Add Player Input component to Player GameObject
 * > Create a new Input Action Asset
@@ -224,6 +234,7 @@ public class Player : MonoBehaviour
 * > Assign it in the Player Input component
 * > In the Player Input component set Behavior to "Invoke Unity Events"
 * > Setup the Events: <br> <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
+# Creating a projectile for shooting
 3. Create a Player Projectile
 * > Create a new Empty
 * > Name it "PlayerProjectile"
@@ -305,6 +316,7 @@ public class Projectile : MonoBehaviour
 * > Assign the Projectile Prefab to the PlayerGun (script) component
 
 # Enemy Setup
+## Creating the main enemy
 1. Create Enemy Orb
 * > Right click your AR Location under XR Orgin -> Create Empty
 * > Name the new Empty "EnemyOrb"
@@ -433,6 +445,7 @@ public class EnemyOrb : MonoBehaviour
     }
 }
 ```
+## Creating an enemies to protect the main enemy
 2. Create Enemy Drone
 * > Create a new Empty
 * > Name it "EnemyDrone"
