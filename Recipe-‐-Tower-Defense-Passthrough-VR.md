@@ -65,6 +65,8 @@ Go to `Meta XR Tools > Building Blocks` and add the following Building Blocks:
 - `Effect Mesh`
 - `Occlusion`
 
+<img width="357" height="191" alt="image" src="https://github.com/user-attachments/assets/d495a2c8-da19-4569-acc0-fe74703c4fa0" />
+
 ## Passthrough Setup
 1. Select the `Camera Rig` and go to the `OVRManager` in the Inspector.
 2. Under `Quest Features > General`, select the option `Required` for `Passthrough Support`.
@@ -210,6 +212,9 @@ public class Enemy : MonoBehaviour
 12. Assign the `EnemyAnimationController` to the `Animator` script to `Controller` of the imported model that within the `Enemy` object in the scene.
 13. Disable `Apply Root Motion`.
 14. Now drag the `Enemy` object into the `Project` window to create a prefab from it and delete the object in the scene.
+
+<img width="832" height="815" alt="image" src="https://github.com/user-attachments/assets/4f6478de-b2a6-4a0a-a035-71b7883339e4" />
+<img width="495" height="200" alt="image" src="https://github.com/user-attachments/assets/ab717867-e2e3-4ac4-b0e5-fb47a533d9e3" />
 
 ### Enemy Spawner
 1. In the toolbar select `GameObject > Create Empty` and call it `EnemySpawner`.
