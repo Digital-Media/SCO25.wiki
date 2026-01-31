@@ -110,6 +110,7 @@ public class FloorManager : MonoBehaviour
 ## Visuals
 1. Download this free **ghost model** and import the package in unity: https://www.cgtrader.com/free-3d-models/character/other/ghost-8f9d73bf-8f1f-463c-9850-5af532afd25a
 2. Drag the prefab **Ghost** into the scene. This is the visual ghost the player will see when getting close. 
+3. Make sure the ghost has an appropriate collider. 
 3. Download and import this free **gun model** the same way we did with the Meta XR All-in-One SDK: https://assetstore.unity.com/packages/3d/props/guns/sci-fi-handgun-225160
 4. Drag the prefab **ScifiHandGun_Baked_Maps** into the scene, parent it under **RightControllerAnchor** and resize it to a scale of 0.6
 
