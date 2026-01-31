@@ -91,9 +91,9 @@ Setting up the `Effect Mesh` with a transparent material, enabling collisions an
 # Implementation
 This section details the actual game logic implementation.
 ## NavMeshBaker
-1. In the toolbar select `GameObject > Create Empty` and call it `NavMeshBaker`
+1. In the toolbar select `GameObject > Create Empty` and call it `NavMeshBaker`.
 2. In the Inspector press `Add Component` search for `NavMesh Surface` and add it.
-3. Go to `Agent Type > Open Agent Settings`
+3. Go to `Agent Type > Open Agent Settings`.
 4. Add a new agent to the list, call it `Enemy` and adjust the following settings:
 	- `Radius`: `0.05`
 	- `Height`: `0.1`
@@ -212,7 +212,7 @@ public class Enemy : MonoBehaviour
 14. Now drag the `Enemy` object into the `Project` window to create a prefab from it and delete the object in the scene.
 
 ### Enemy Spawner
-1. In the toolbar select `GameObject > Create Empty` and call it `EnemySpawner`
+1. In the toolbar select `GameObject > Create Empty` and call it `EnemySpawner`.
 2. In the Inspector press `Add Component`, enter `EnemySpawner` and select `New Script > Create and Add`.
 3. Open `EnemySpawner.cs` and add the following:
 
@@ -391,3 +391,80 @@ public class EnemySpawner : MonoBehaviour
 ```
 
 4. In the Inspector under `EnemySpawner` assign: The enemy prefab and for the `Container Transform` assign `[BuildingBlock] Occlusion` from the scene.
+
+## Game Manager
+1. In the toolbar select `GameObject > Create Empty` and call it `GameManager`.
+2. In the Inspector press `Add Component`, enter `GameManager` and select `New Script > Create and Add`.
+3. Open `GameManager.cs` and add the following:
+```csharp
+using System;  
+using UnityEngine;  
+using UnityUtils;  
+  
+public enum GameState  
+{  
+    PlaceBase,  
+    Playing,  
+    GameOver  
+}  
+  
+public class GameManager : Singleton<GameManager>  
+{  
+    public event Action<GameState> OnGameStateChanged;  
+  
+    public GameState CurrentGameState  
+    {  
+        get => _currentGameState;  
+        private set  
+        {  
+            if (_currentGameState != value)  
+            {                
+	            _currentGameState = value;  
+                OnGameStateChanged?.Invoke(_currentGameState);  
+            }            
+        }    
+	}  
+    private GameState _currentGameState = GameState.PlaceBase;  
+  
+    public Vector3 BasePosition { get; private set; } = Vector3.zero;  
+  
+    public int CoinsCollected { get; private set; } = 0;  
+  
+    [SerializeField] private int _startingCoins = 100;  
+  
+    protected override void Awake()  
+    {        
+	    base.Awake();  
+        CoinsCollected = _startingCoins;  
+    }    
+    
+    public void BasePlaced(Base baseObj)  
+    {        
+	    BasePosition = baseObj.transform.position;  
+        baseObj.OnBaseHealthDepleted += OnBaseHealthDepleted;  
+        CurrentGameState = GameState.Playing;  
+    }  
+    
+    private void OnBaseHealthDepleted()  
+    {        
+	    CurrentGameState = GameState.GameOver;  
+    }  
+    
+    public void AddCoins(int amount)  
+    {        
+	    if (amount <= 0) return;  
+        CoinsCollected += amount;  
+    }   
+    
+	public bool SpendCoins(int amount)  
+    {        
+	    if (amount <= 0) return true;  
+        if (CoinsCollected >= amount)  
+        {            
+	        CoinsCollected -= amount;  
+            return true;  
+        }        
+        return false;  
+    }
+}
+```
