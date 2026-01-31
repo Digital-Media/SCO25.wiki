@@ -520,6 +520,7 @@ public class Base : MonoBehaviour
 9. Set the `Scale` to `0.07` for all axes.
 10. In the model, delete the surrounding planes, rocks, flowers and plants.
 11. Drag the `Base` object into the `Project` window to create a prefab and delete the scene version of it.
+12. If you want the castle to also be occluded you need to create a custom material for all the objects with the `OcclusionLit` shader.
 ### Placement
 1. In the toolbar select `GameObject > Create Empty` and call it `ManualBasePlacement`.
 2. In the Inspector press `Add Component`, enter `ManualBasePlacement` and select `New Script > Create and Add`.
@@ -621,5 +622,208 @@ public class ManualBasePlacement : MonoBehaviour
 ```
 
 4. Back in the Inspector, assign the `Base` prefab to `Base Prefab` and `Ghost Prefab`.
-5. Select `NavMesh` for `Placement  Layers`.
-6. For the `Right Hand` select the circle on the right of the field and select `OVRRightHandDataSource`.
+5. Select `NavMesh` for `Placement Layers`.
+6. For the `Right Hand` select the circle on the right of the field and pick `OVRRightHandDataSource`.
+
+## Tower
+The towers also need a prefab, model, script and placement logic.
+### Create Prefab
+1. Download [archer tower | Fab](https://www.fab.com/listings/cfad0135-4152-4879-93f9-9f21a7c6ad85) as `.fbx`.
+2. Import into unity.
+3. In the scene, create `3D Object > Cube`, call it `Tower`.
+4. Go to the Inspector and under `Box Collider` change the following settings:
+	- `Center > Y`: `0.125`
+	- `Size`: `X` and `Z` to `0.1` and `Y` to `0.25`
+5. Press `Add Component`, enter `Tower` and select `New Script > Create and Add`.
+6. Open `Tower.cs` and add the following:
+
+```csharp
+using UnityEngine;  
+  
+public class Tower : MonoBehaviour  
+{  
+    public int cost = 100;  
+  
+    [SerializeField] private Rigidbody _projectilePrefab;  
+    [SerializeField] private float _range = 1f;  
+    [SerializeField] private float _fireRate = 1f;  
+    [SerializeField] private int _damage = 10;  
+    [SerializeField] private float _projectileSpeed = 10f;  
+    [SerializeField] private Transform _firePoint;  
+    [SerializeField] private LayerMask _enemyLayer;  
+  
+    private Collider[] _hitColliders = new Collider[10];  
+  
+    private void Start()  
+    {        
+	    InvokeRepeating(nameof(FireAtEnemies), 0f, 1f / _fireRate);  
+    }  
+    
+    private void FireAtEnemies()  
+    {        
+	    int size = Physics.OverlapSphereNonAlloc(transform.position, 
+		    _range, _hitColliders, _enemyLayer);  
+  
+        for (int i = 0; i < size; i++)  
+        {            
+	        if (_hitColliders[i].TryGetComponent(out Enemy enemy))  
+            {                
+	            if (Physics.Raycast(_firePoint.position,  
+                        (enemy.transform.position + Vector3.up * 0.05f - 
+						_firePoint.position).normalized,  
+                        out RaycastHit hitInfo, _range, 
+						~LayerMask.GetMask("Tower")))  
+                {                    
+	                if (hitInfo.collider != 
+		                enemy.GetComponent<Collider>())  
+                    {                        
+	                    continue;  
+                    }   
+                                 }  
+                ShootProjectileAt(enemy);  
+                break;  
+            }        
+		}    
+	}
+	  
+    private void ShootProjectileAt(Enemy enemy)  
+    {        
+	    if (_projectilePrefab && _firePoint)  
+        {            
+	        Rigidbody projectileInstance = Instantiate(_projectilePrefab, 
+		        _firePoint.position, Quaternion.identity);  
+            Vector3 direction = (enemy.transform.position + 
+	            Vector3.up * 0.05f - _firePoint.position).normalized;  
+            projectileInstance.linearVelocity = direction * 
+	            _projectileSpeed;  
+            if (projectileInstance
+	            .TryGetComponent(out Projectile projectile))  
+            {                
+	            projectile.damage = _damage;  
+            }   
+		 }
+	 }
+ }
+```
+
+7. Duplicate your `EnemyHumnoid` material and call it `Tower`.
+8. Remove the texture and change the color to `#7B7B7B`
+9. Drag the `tower` model into the `Tower` object so it becomes a child.
+10. Set `Scale` to `2` for all axes and rotate it `-90` on `X` if necessary (It was for me).
+11. Right click on the `Tower` object and select `Create Empty` and call it `Fire Point`.
+12. Set its `Position > Y` to `0.22`.
+13. Select the `Tower` object go to the Inspector.
+14. Assign the `Fire Point` object to the `Fire Point` field.
+15. At the top, select `Layer > Add Layer... ` and add `Enemy`
+16. Assign this layer for the `Enemy Layer` field for the `Tower` script.
+17. Drag the `Tower` object into the `Project` window to create a prefab and delete the scene version of it.
+### Placement
+1. In the toolbar select `GameObject > Create Empty` and call it `TowerPlacement`.
+2. In the Inspector press `Add Component`, enter `TowerPlacement` and select `New Script > Create and Add`.
+3. Open `TowerPlacement.cs` and add the following:
+
+```csharp
+using UnityEngine;  
+  
+public class TowerPlacement : MonoBehaviour  
+{  
+    [SerializeField] private Tower _towerPrefab;  
+    [SerializeField] private float _detectionRadius = 0.15f;   
+    [SerializeField] private LayerMask _placementLayer;  
+    [SerializeField] private OVRHand _rightHand;  
+  
+    private bool _wasPinching = false;  
+  
+    private void Update()  
+    {        
+		if (GameManager.Instance.CoinsCollected < _towerPrefab.cost) 
+			return;  
+        if (!_rightHand || !_rightHand.IsTracked) return;  
+  
+		bool isPinching = 
+			_rightHand.GetFingerIsPinching(OVRHand.HandFinger.Index);  
+  
+        if (isPinching && !_wasPinching)  
+        {            
+	        TryPlaceObject();  
+        }  
+        _wasPinching = isPinching;  
+    }  
+    
+    private void TryPlaceObject()  
+    {        
+	    Vector3 pinchPosition = _rightHand.PointerPose ? 
+		    _rightHand.PointerPose.position : 
+			_rightHand.transform.position;  
+        Vector3 rayStart = pinchPosition + Vector3.up * 0.1f;  
+        float maxDist = 0.1f + _detectionRadius;  
+  
+        if (Physics.Raycast(rayStart, Vector3.down, out RaycastHit hit, 
+	        maxDist, _placementLayer))  
+        {            
+	        SpawnObject(hit.point, hit.normal);  
+        }        
+        else  
+        {  
+            Collider[] colliders = Physics.OverlapSphere(pinchPosition, 
+	            _detectionRadius, _placementLayer);  
+            if (colliders.Length > 0)  
+            {                
+	            Vector3 closestPoint = 
+		            colliders[0].ClosestPoint(pinchPosition);  
+                SpawnObject(closestPoint, Vector3.up);  
+            }        
+		}    
+	}
+	  
+    private void SpawnObject(Vector3 position, Vector3 normal)  
+    {        
+	    Tower obj = Instantiate(_towerPrefab, position, 
+		    Quaternion.identity);  
+        obj.transform.up = normal;  
+        GameManager.Instance.SpendCoins(obj.cost); 
+    }
+}
+```
+
+4. Back in the Inspector, assign the `Tower` prefab to `Tower Prefab`.
+5. Select `NavMesh` for `Placement Layers`.
+6. For the `Right Hand` select the circle on the right of the field and pick `OVRRightHandDataSource`.
+### Projectile
+1. In the scene, create `3D Object > Sphere`, call it `Projectile`.
+2. Go to the Inspector and under `Sphere Collider` change the following settings:
+	- `Include Layers`: `Enemy`
+	- `Exclude Layers`: `Tower`
+3. Press `Add Component`, add a `Rigidbody` and change the following settings:
+	- Disable `Use Gravity`.
+	- Set `Collision Detection` to `Continuous Dynamic`.
+	- `Include Layers`: `Enemy`
+	- `Exclude Layers`: `Tower`
+4. Press `Add Component` again, enter `Projectile` and select `New Script > Create and Add`.
+5. Open `Projectile.cs` and add the following:
+
+```csharp
+using UnityEngine;  
+  
+public class Projectile : MonoBehaviour  
+{  
+    [HideInInspector] public int damage = 10;  
+    
+    private void OnCollisionEnter(Collision other)  
+    {        
+	    if (other.gameObject.TryGetComponent(out Enemy enemy))  
+        {            
+	        enemy.health -= damage;  
+            if (enemy.health <= 0)  
+			{                
+				GameManager.Instance.AddCoins(enemy.coinsOnDeath);  
+                Destroy(enemy.gameObject);  
+            }            
+        }        
+        Destroy(gameObject);  
+    }
+}
+```
+
+6. Drag the `Projectile` object into the `Project` window to create a prefab and delete the scene version of it.
+7. Go to the `Tower` prefab and assign the new `Projectile` prefab to its corresponding field.
