@@ -68,6 +68,9 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 1. Create Player
 * > Right click Main Camera under XR Orgin > Camera Offset -> Create Empty
 * > Name the new Empty "Player"
+* > Change Tag to "Player"
+* > Create a new Layer "Player" and assign it to the Player
+* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
 * > Add Capsule Collider. Player Input, Health (script), PlayerGun (script) and Player (script) component
 * > Adjust Capsule Collider size, so it touches the ground
 
@@ -320,6 +323,7 @@ public class Projectile : MonoBehaviour
 1. Create Enemy Orb
 * > Right click your AR Location under XR Orgin -> Create Empty
 * > Name the new Empty "EnemyOrb"
+* > Change Tag to "Enemy"
 * > Add Sphere Collider. Rigidbody, EnemyOrb (script), EnemySpawner (script) and Health (script) component
 * > Set the Radius of the Sphere Collider to 0.2
 * > Position the Enemy Orb where you want it at the AR Location
@@ -449,10 +453,493 @@ public class EnemyOrb : MonoBehaviour
 2. Create Enemy Drone
 * > Create a new Empty
 * > Name it "EnemyDrone"
+* > Change Tag to "Enemy"
 * > Add a Sphere Collider, Rigidbody, Health (script) and EnemyDrone (script) component
 * > Set the Radius of the Sphere Collider to 0.4
 * > Set the Health to a lower value like 2
+* > Create visuals for the EnemyOrb
+* > Example: <br> <br> <img width="1069" height="578" alt="image" src="https://github.com/user-attachments/assets/1f97acb5-e9d4-41e0-a48b-fdc391930dac" />
+
+Code for EnemyDrone:
+```
+using System;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+[RequireComponent(typeof(Rigidbody), typeof(Health))]
+public class EnemyDrone : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private Projectile projectile;
+
+    [Header("Orbit")]
+    [SerializeField] private float orbitRadius = 2f;
+    [SerializeField] private float orbitRadiusVariance = 0.5f;
+    [SerializeField] private float orbitSpeed = 30f;  // degrees/sec
+    [SerializeField] private float orbitSpeedVariance = 5f;
+    [SerializeField] private float heightOffset = 0.2f;
+    [SerializeField] private float centerFollowSharpness = 12f;
+
+    [Header("Combat")]
+    [SerializeField] private float fireRate = 2.5f;
+
+    private Rigidbody _rb;
+    private Transform _arLocation;
+    private Transform _playerTransform;
+    private Health _healthComponent;
+
+    private float _angle;
+    private float _radius;
+    private float _height;
+    private float _speed;
+    private float _fireTimer;
+    private Vector3 _centerSmooth;
+
+    private bool _hasDied;
+
+    public Action<EnemyDrone> OnDeath;
+
+    void Awake()
+    {
+        _rb = GetComponent<Rigidbody>();
+        _rb.useGravity = false;
+
+        _healthComponent = GetComponent<Health>();
+    }
+
+    void Start()
+    {
+        _arLocation = GameManager.Instance.GetCurrentArLocationTransform();
+        _playerTransform = GameManager.Instance.GetPlayerTransform();
+        _centerSmooth = _playerTransform.position;
+
+        _healthComponent.OnDeath += Die;
+
+        _fireTimer = Random.Range(0f, fireRate);
+
+        _height = Random.Range(0.5f, 0.5f + heightOffset);
+        _angle = Random.Range(0f, Mathf.PI * 2f);
+        _radius = Random.Range(orbitRadius - orbitRadiusVariance, orbitRadius + orbitRadiusVariance);
+
+        float[] dirs = { -1f, 1f };
+        float moveDir = dirs[Random.Range(0, dirs.Length -1)];
+        _speed = Random.Range(orbitSpeed - orbitSpeedVariance, orbitSpeed +  orbitSpeedVariance) * moveDir;
+    }
+
+    void OnDestroy()
+    {
+        _healthComponent.OnDeath -= Die;
+    }
+
+    void FixedUpdate()
+    {
+        if (!_playerTransform) return;
+        if (_hasDied) return;
+
+        Orbit();
+        FacePlayer();
+    }
+
+    void Update()
+    {
+        HandleShooting();
+    }
+
+    void Orbit()
+    {
+        _centerSmooth = Vector3.Lerp(
+            _centerSmooth,
+            _playerTransform.position,
+            centerFollowSharpness * Time.fixedDeltaTime
+            );
+
+        _angle += _speed * Mathf.Deg2Rad * Time.fixedDeltaTime;
+
+        Vector3 offset = new Vector3(
+            Mathf.Cos(_angle),
+            _height,
+            Mathf.Sin(_angle)
+        ) * _radius;
+
+        Vector3 desiredPos = _centerSmooth + offset;
+        Vector3 toTarget = desiredPos - _rb.position;
+
+        _rb.AddForce(toTarget * 20f , ForceMode.Acceleration);
+    }
+
+
+    void FacePlayer()
+    {
+        Vector3 lookDir = _playerTransform.position - transform.position;
+
+        if (lookDir.sqrMagnitude < 0.001f) return;
+
+        Quaternion targetRot = Quaternion.LookRotation(lookDir);
+        _rb.MoveRotation(Quaternion.Slerp(
+            _rb.rotation,
+            targetRot,
+            10f * Time.fixedDeltaTime
+        ));
+    }
+
+    void HandleShooting()
+    {
+        _fireTimer += Time.deltaTime;
+
+        if (_fireTimer >= fireRate)
+        {
+            _fireTimer = 0f;
+            Shoot();
+        }
+    }
+
+    void Shoot()
+    {
+        Vector3 direction = (_playerTransform.position - transform.position).normalized;
+
+        Projectile p = Instantiate(projectile, transform.position + Vector3.forward, Quaternion.identity);
+        p.transform.parent = _arLocation;
+        p.FireProjectile(direction);
+    }
+
+    public void Die()
+    {
+        _hasDied = true;
+        _rb.useGravity = true;
+        _rb.linearDamping = 0f;
+
+        OnDeath?.Invoke(this);
+
+        Destroy(gameObject, 3f);
+    }
+}
+```
+## Create a projectile for the enemies
 3. Create an Enemy Projectile
+* > Copy the PlayerProjectile Prefab
+* > Name it EnemyProjectile
+* > Projectile Settings: <br> <br> <img width="671" height="232" alt="image" src="https://github.com/user-attachments/assets/166f0ed9-2ee5-47e9-9f74-c29fce213848" />
+* > Create a new Layer "Projectile" and assign it to the Projectile
+* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
+* > Change a visual effect to differentiate it from the player projectile
+* > No Impact VFX is needed
+4. Assign the EnemyProjectile Prefab to the EnemyDrone (script) component
+## Enemy Spawner Setup
+5. Assign the EnemyDrone Prefab to the EnemySpawner component of the EnemyOrb
+6. Adjust Spawner Settings to increase or decrease difficulty
+
+# Game Manager
+1. Create Game Manager
+* > Create a new Empty
+* > Name it "GameManager"
+* > Add GameManager (script) component to it
+
+Code for GameManager:
+```
+using Niantic.Lightship.AR.LocationAR;
+using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance;
+
+    private ARLocationManager _arlocationManager;
+    private Transform _playerTransform;
+
+    public Action OnGameOver;
+    public Action OnWin;
+    public Action OnGameRestart;
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+
+        _playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
+
+        if (_playerTransform == null)
+        {
+            Debug.LogWarning("[GameManager] PlayerTransform not found.");
+        }
+
+        _arlocationManager = FindAnyObjectByType<ARLocationManager>();
+
+        if (_arlocationManager == null)
+        {
+            Debug.LogWarning("[GameManager] ARLocationManager not found.");
+        }
+    }
+
+    public Transform GetCurrentArLocationTransform()
+    {
+        ARLocation[] arLocations = _arlocationManager.GetComponentsInChildren<ARLocation>();
+
+        foreach (ARLocation arLocation in arLocations)
+        {
+            if (arLocation.isActiveAndEnabled) return arLocation.transform;
+        }
+
+        return null;
+    }
+
+    public Transform GetPlayerTransform()
+    {
+        return _playerTransform; 
+    }
+
+    public void GameOver()
+    {
+        Time.timeScale = 0f;
+        OnGameOver?.Invoke();
+    }
+
+    public void Win()
+    {
+        Time.timeScale = 0f;
+        OnWin?.Invoke();
+    }
+
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        OnGameRestart?.Invoke();
+    }
+}
+```
+
+# UI
+## Creating UI for Player Health
+1. Create Canvas
+* > Right click in hierarchy -> UI > Canvas
+* > Name the canvas "UI"
+* > Canvas Scaler Settings: <br> <br> <img width="672" height="152" alt="image" src="https://github.com/user-attachments/assets/599422d9-7472-45fa-94b9-8688d6104496" />
+2. Create Health Panel
+* > Right click UI GameObject -> UI > Panel
+* > Name the panel "Health"
+* > Set the color of the Image component to red
+* > Set the alpha of the Image component's color to 0
+* > Add the HealthUI (script) component
+* > Set the player's Health component as the reference in the HealthUI component
+
+Code for HealthUI:
+```
+using Niantic.Protobuf.WellKnownTypes;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class HealthUI : MonoBehaviour
+{
+    [SerializeField] private float flashDuration = 0.3f;
+    [Header("References")]
+    [SerializeField] private Health health;
+
+    private Image _damageFlash;
+    private TMP_Text _healthText;
+
+    private int _maxHealth;
+
+    void Start()
+    {
+        _damageFlash = GetComponent<Image>();
+        _healthText = GetComponentInChildren<TMP_Text>();
+        _healthText.text = "100 %";
+
+        _maxHealth = health.MaxHealth;
+        health.OnTakeDamage += HandleTakeDamage;
+        GameManager.Instance.OnGameRestart += ResetHealthText;
+    }
+
+    private void HandleTakeDamage(int health)
+    {
+        FlashDamage();
+        SetHealthText(health);
+    }
+
+    private void FlashDamage()
+    {
+        StartCoroutine(LerpImageAlpha(_damageFlash, 0.6f, flashDuration));
+    }
+
+    private void SetHealthText(int health)
+    {
+        int healthInPercentage = 100 / _maxHealth * health;
+
+        _healthText.text = healthInPercentage.ToString() + " %";
+    }
+
+    private void ResetHealthText()
+    {
+        _healthText.text = "100 %";
+    }
+
+    private IEnumerator LerpImageAlpha(Image image, float maxAlpha, float duration)
+    {
+        float startAlpha = image.color.a;
+        float time = 0f;
+
+        Color color = image.color;
+
+        while (time < duration / 2)
+        {
+            time += Time.deltaTime;
+            float t = time / duration;
+
+            color.a = Mathf.Lerp(startAlpha, maxAlpha, t);
+            image.color = color;
+
+            yield return null;
+        }
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            float t = time / duration;
+
+            color.a = Mathf.Lerp(maxAlpha, startAlpha, t);
+            image.color = color;
+
+            yield return null;
+        }
+
+        // Ensure exact final value
+        color.a = 0f;
+        image.color = color;
+    }
+}
+```
+3. Create Health Display
+* > Right click Health GameObject -> UI > Text (TextMeshPro)
+* > Name it "HealthText"
+
+## Creating UI for Game Over
+4. Create Game Over Panel
+* > Right click UI GameObject -> UI > Panel
+* > Name the panel "GameOver"
+* > Design the GameOver panel how you want
+5. Create Play Again button
+* > Right click Health GameObject -> UI > Button
+* > Name it "PlayAgain"
+* > Add PlayAgainButton (script) component
+* > Setup for Button: <br> <br> <img width="661" height="107" alt="image" src="https://github.com/user-attachments/assets/6f8d7f91-97a4-4e7d-b06b-04a7e5676170" />
+6. Create Quit button
+* > Right click Health GameObject -> UI > Button
+* > Name it "Quit"
+* > Add QuitButton (script) component
+* > Setup for Button: <br> <br> <img width="661" height="108" alt="image" src="https://github.com/user-attachments/assets/774c143f-32e9-44d5-9879-bd36272a25aa" /> <br>
+
+Code for PlayAgainButton, QuitButton:
+```
+using UnityEngine;
+
+public class PlayAgainButton : MonoBehaviour
+{
+    public void PlayAgain()
+    {
+        GameManager.Instance.Restart();
+    }
+}
+```
+```
+using UnityEngine;
+
+public class QuitButton : MonoBehaviour
+{
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
+}
+```
+## Creating UI for Win
+7. Same setup as the Game Over panel
+
+## Setting up the UI Manager
+8. Create UIManager
+* > Add the UIManager (script) component to the UI GameObject
+* > Assign the GameOver and Win Panel in the UIManager component
+
+Code for UIManager:
+```
+using UnityEngine;
+
+public class UIManager : MonoBehaviour
+{
+    [SerializeField] private GameObject gameOverUI;
+    [SerializeField] private GameObject winUI;
+
+    private void Start()
+    {
+        if (gameOverUI != null)
+        {
+            gameOverUI.SetActive(false); 
+        }
+
+        if (winUI != null)
+        {
+            winUI.SetActive(false);
+        }
+
+        GameManager.Instance.OnGameOver += ShowGameOverUI;
+        GameManager.Instance.OnWin += ShowWinUI;
+        GameManager.Instance.OnGameRestart += HideAllUI;
+    }
+
+    private void ShowGameOverUI()
+    {
+        if (gameOverUI == null) return;
+
+        gameOverUI.SetActive(true);
+    }
+
+    private void HideGameOverUI()
+    {
+        if (gameOverUI == null) return;
+
+        gameOverUI.SetActive(false);
+    }
+
+    private void ShowWinUI()
+    {
+        if (winUI == null) return;
+
+        winUI.SetActive(true);
+    }
+
+    private void HideWinUI()
+    {
+        if (winUI == null) return;
+
+        winUI.SetActive(false);
+    }
+
+    private void HideAllUI()
+    {
+        if (winUI == null) return;
+
+        winUI.SetActive(false);
+
+        if (gameOverUI == null) return;
+
+        gameOverUI.SetActive(false);
+    }
+}
+```
+
+
+
+
+
+
 
 
 
