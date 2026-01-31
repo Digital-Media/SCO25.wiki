@@ -210,3 +210,184 @@ public class Enemy : MonoBehaviour
 12. Assign the `EnemyAnimationController` to the `Animator` script to `Controller` of the imported model that within the `Enemy` object in the scene.
 13. Disable `Apply Root Motion`.
 14. Now drag the `Enemy` object into the `Project` window to create a prefab from it and delete the object in the scene.
+
+### Enemy Spawner
+1. In the toolbar select `GameObject > Create Empty` and call it `EnemySpawner`
+2. In the Inspector press `Add Component`, enter `EnemySpawner` and select `New Script > Create and Add`.
+3. Open `EnemySpawner.cs` and add the following:
+
+```csharp
+using System.Collections;  
+using Meta.XR.MRUtilityKit;  
+using UnityEngine;  
+using UnityEngine.AI;  
+  
+public class EnemySpawner : MonoBehaviour  
+{  
+    [Header("References")]  
+    [SerializeField] private NavMeshAgent _enemyPrefab;  
+    [SerializeField] private Transform _containerTransform;  
+    [SerializeField] private bool _shouldSpawn = true;  
+  
+    [Header("Difficulty Progression")]  
+    [Tooltip("Time in seconds between difficulty increases.")]  
+    [SerializeField] private float _difficultyStepInterval = 10f;  
+  
+    [Header("Spawn Rate Settings")]  
+    [SerializeField] private float _initialSpawnRate = 1f;  
+    [SerializeField] private float _maxSpawnRate = 20f;  
+    [SerializeField] private float _spawnRateIncrease = 2f;  
+  
+    [Header("Enemy Stat Settings")]  
+    [SerializeField] private int _initialHealth = 20;  
+    [SerializeField] private int _healthIncrease = 10;  
+    [SerializeField] private int _initialDamage = 5;  
+    [SerializeField] private int _damageIncrease = 2;  
+  
+    [Header("Spawn Range")]  
+    [SerializeField] private float _minDistanceFromBase = 1.8f;  
+  
+    private Vector3 _basePosition = Vector3.zero;  
+    private float _currentMinDist;  
+    private float _currentMaxDist;  
+    private float _currentSpawnRate;  
+    private int _currentHealth;  
+    private int _currentDamage;  
+  
+    private Coroutine _spawnCoroutine;  
+    private Coroutine _difficultyCoroutine;  
+  
+    private void OnEnable()  
+    {        
+	    GameManager.Instance.OnGameStateChanged += OnGameStateChanged;  
+    }  
+    
+    private void OnDisable()  
+    {        
+	    if (GameManager.HasInstance)  
+            GameManager.Instance.OnGameStateChanged -= OnGameStateChanged;  
+    } 
+     
+    private void OnGameStateChanged(GameState gameState)  
+    {        
+	    if (gameState == GameState.Playing)  
+        {            
+	        _basePosition = GameManager.Instance.BasePosition;  
+            CalculateMinMaxDistanceFromBase();  
+            ResetDifficulty();  
+  
+            if (_spawnCoroutine != null) StopCoroutine(_spawnCoroutine);  
+            _spawnCoroutine = StartCoroutine(SpawnRoutine());  
+  
+			if (_difficultyCoroutine != null)
+				StopCoroutine(_difficultyCoroutine);  
+            _difficultyCoroutine = StartCoroutine(DifficultyRoutine());  
+        }        
+        else  
+        {  
+            StopAllCoroutines();  
+        }    
+	}
+	  
+    private void ResetDifficulty()  
+    {        
+	    _currentSpawnRate = _initialSpawnRate;  
+        _currentHealth = _initialHealth;  
+        _currentDamage = _initialDamage;  
+    }  
+    
+    private void CalculateMinMaxDistanceFromBase()  
+    {        
+	    MRUKRoom room = MRUK.Instance.GetCurrentRoom();  
+        if (!room) return;  
+  
+        Bounds roomBounds = room.GetRoomBounds();  
+        float roomRadius = Mathf.Max(roomBounds.extents.x, 
+	        roomBounds.extents.z);  
+  
+        _currentMinDist = Mathf.Min(_minDistanceFromBase, 
+	        roomRadius * 1.5f);  
+        _currentMaxDist = roomRadius * 2f;  
+  
+        if (_currentMaxDist <= _currentMinDist)  
+        {            
+	        _currentMaxDist = _currentMinDist + 1.0f;  
+        }    
+	}
+	  
+    private IEnumerator SpawnRoutine()  
+    {        
+	    yield return new WaitForSeconds(1f);  
+  
+        while (_shouldSpawn)  
+        {             
+            SpawnEnemy();  
+            yield return new WaitForSeconds(1f / _currentSpawnRate);  
+        }    
+	}
+	  
+    private IEnumerator DifficultyRoutine()  
+    {        
+	    while (_shouldSpawn)  
+        {            
+	        yield return new WaitForSeconds(_difficultyStepInterval);  
+            IncreaseDifficulty();  
+        }    
+	}
+	  
+    private void IncreaseDifficulty()  
+    {        
+	    _currentSpawnRate = Mathf.Min(_maxSpawnRate, 
+		    _currentSpawnRate + _spawnRateIncrease);  
+  
+        _currentHealth += _healthIncrease;  
+        _currentDamage += _damageIncrease;  
+    }  
+    
+    private void SpawnEnemy()  
+    {        
+	    if (!_shouldSpawn) return;  
+        int agentTypeID = _enemyPrefab.agentTypeID;  
+  
+        if (RandomPointOnNavMesh(_basePosition, _currentMinDist,
+	        _currentMaxDist, agentTypeID, out Vector3 position))  
+        {            
+	        NavMeshAgent agent = Instantiate(_enemyPrefab, position, 
+		        Quaternion.identity, _containerTransform);  
+            agent.SetDestination(_basePosition);  
+  
+            if (agent.TryGetComponent(out Enemy enemy))  
+            {   
+				enemy.health = _currentHealth;  
+                enemy.damage = _currentDamage;  
+            }        
+		}    
+	}    
+	
+	public static bool RandomPointOnNavMesh(Vector3 center, 
+		float minDistance, float maxDistance, 
+		int agentTypeID, out Vector3 result)  
+    {        
+	    NavMeshQueryFilter filter = new ()  
+        {            
+	        agentTypeID = agentTypeID,  
+            areaMask = NavMesh.AllAreas  
+        };  
+  
+        for (int i = 0; i < 30; i++)  
+        {            
+	        Vector3 randomPoint = center + Random.onUnitSphere * 
+		        Random.Range(minDistance, maxDistance);  
+            if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, 
+	            2.0f, filter))  
+            {                
+	            result = hit.position;  
+                return true;  
+            }   
+		}  
+        result = Vector3.zero;  
+        return false;  
+    }
+```
+
+4. In the Inspector under `EnemySpawner` assign: The enemy prefab and for the `Container Transform` assign `[BuildingBlock] Occlusion` from the scene.
