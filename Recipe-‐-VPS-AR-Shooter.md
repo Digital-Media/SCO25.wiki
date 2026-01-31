@@ -57,7 +57,7 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 1. Create Player
 * > Right click Main Camera under XR Orgin > Camera Offset -> Create Empty
 * > Name the new Empty "Player"
-* > Add Capsule Collider. Player Input, Health, PlayerGun and Player component
+* > Add Capsule Collider. Player Input, Health (script), PlayerGun (script) and Player (script) component
 * > Adjust Capsule Collider size, so it touches the ground
 
 Code for Health, PlayerGun and Player:
@@ -221,7 +221,78 @@ public class Player : MonoBehaviour
 * > Click Save Asset
 * > Assign it in the Player Input component
 * > In the Player Input component set Behavior to "Invoke Unity Events"
-* > Setup the Events: <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
+* > Setup the Events: <br> <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
+3. Create a Projectile
+* > Create a new Empty
+* > Name it PlayerProjectile
+* > Add a Sphere Collider, Rigidbody and Projectile (script) component
+* > Set the Radius of the Sphere Collider to 0.2 <br>
+* > Projectile Settings: <br> <br> <img width="673" height="233" alt="image" src="https://github.com/user-attachments/assets/145ee59c-3546-4df3-b2cd-e040fd0ee470" />
+* > Create a visual effect for the Projectile
+* > Create a Particle System Prefab and assign it to Impact VFX
+
+Code for Projectile:
+```
+using UnityEngine;
+
+[RequireComponent (typeof(Rigidbody))]
+public class Projectile : MonoBehaviour
+{
+    [SerializeField] private float force = 50f;
+    [SerializeField] private int damage = 1;
+
+    [Header("VFX")]
+    [SerializeField] private GameObject impactVfx;
+
+    [Header("Non-Damagable Tags")]
+    [SerializeField] private string[] tags;
+
+    private Rigidbody _rb;
+
+    public void Awake()
+    {
+        _rb = GetComponent<Rigidbody>();
+
+        if (_rb == null) return;
+
+        _rb.useGravity = false;
+
+        Destroy(gameObject, 3f);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        foreach (string tag in tags)
+        {
+            if (tag == collision.transform.tag)
+            {
+                Destroy(gameObject);
+                return;
+            }
+        }
+
+        if (collision.transform.TryGetComponent(out IDamageable damageable))
+        {
+            damageable.TakeDamage(damage);
+        }
+
+        if (impactVfx != null) Instantiate(impactVfx, collision.GetContact(0).point, Quaternion.Euler(collision.GetContact(0).normal));
+        Destroy(gameObject);
+    }
+
+    public void FireProjectile(float force, Vector3 direction)
+    {
+        _rb.AddForce (direction * force, ForceMode.Impulse);
+    }
+
+    public void FireProjectile(Vector3 direction)
+    {
+        _rb.AddForce(direction * force, ForceMode.Impulse);
+    }
+}
+```
+* > Drag the GameObject to the Asset Window to make it a Prefab
+* > Assign the Projectile Prefab to the PlayerGun (script) component
 
 
 
