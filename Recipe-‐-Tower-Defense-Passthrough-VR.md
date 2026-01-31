@@ -202,3 +202,11 @@ public class Enemy : MonoBehaviour
     public int coinsOnDeath = 10;  
 }
 ```
+
+8. Drag the enemy model inside the `Enemy` object.
+9. Scale it to `0.07` on all axes and set the `Position > Y` to `-0.0114`.
+10. In your `Project` window select `Create > Animation > Animation Controller` and call it `EnemyAnimationController`.
+11. Open it and drag in the `Floating` animation which you can find when expanding the imported model. (This should automatically make the animation the `Default State`).
+12. Assign the `EnemyAnimationController` to the `Animator` script to `Controller` of the imported model that within the `Enemy` object in the scene.
+13. Disable `Apply Root Motion`.
+14. Now drag the `Enemy` object into the `Project` window to create a prefab from it and delete the object in the scene.
