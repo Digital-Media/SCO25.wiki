@@ -827,3 +827,11 @@ public class Projectile : MonoBehaviour
 
 6. Drag the `Projectile` object into the `Project` window to create a prefab and delete the scene version of it.
 7. Go to the `Tower` prefab and assign the new `Projectile` prefab to its corresponding field.
+
+# Demo
+If you have followed all the steps you should be able to play it!
+When it starts, you must first place your Base somewhere on the floor. Simply pinch your thumb and index finger on your right hand.
+Think about the surroundings, if they are beneficial to tower placement or maybe even a detriment. Once the base is placed the enemies will start spawning. You need to place your first tower by again pinching with your right hand near the place you want the tower to be. One tower costs 100 coins. Killing enemies will earn you more coins.
+The enemies will increase in difficulty and more will come over time.
+
+Also try different rooms!
