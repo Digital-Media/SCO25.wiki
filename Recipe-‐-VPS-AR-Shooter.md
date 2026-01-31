@@ -1,6 +1,12 @@
+Simon Höglinger
+
 # Ingredients
-Software: Unity 6000.2.10f1<br>
-Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/Laptop for Unity
+Software:
+> *  Unity 6000.2.10f1<br>
+
+Hardware:
+> *  Android Smartphone (compatible with Google Play Services for AR)
+> *  PC/Laptop for Unity
 
 # Project Setup
 ## Niantic Lightship dev account
@@ -8,37 +14,37 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 2. Create a new Project: (https://lightship.dev/account/projects)
 ## Unity Project
 3. Create a new Unity Project:
-* > Version 6000.2.10f1
-* > Universal 3D
+> *  Version 6000.2.10f1
+> *  Universal 3D
 ## Packages
 4. Install the Niantic SDK Packages:
-* > Click Window (in the top menu) > Package Management > Package Manager
-* > Click + > Add package from git URL [Package](https://github.com/niantic-lightship/ardk-upm.git)
+> *  Click Window (in the top menu) > Package Management > Package Manager
+> *  Click + > Add package from git URL [Package](https://github.com/niantic-lightship/ardk-upm.git)
 5. Authenicate Niantic SDK in Unity
-* > Click Lightship (in the top menu) > Settings
-* > Click Get API Key or open your created Lightship project: [Projects](https://lightship.dev/account/projects)
-* > Copy the API Key from your Lightship project and paste it in the API Key field <br> <br>
+> *  Click Lightship (in the top menu) > Settings
+> *  Click Get API Key or open your created Lightship project: [Projects](https://lightship.dev/account/projects)
+> *  Copy the API Key from your Lightship project and paste it in the API Key field <br> <br>
 <img width="670" height="207" alt="image" src="https://github.com/user-attachments/assets/e351acd1-1dc0-4918-9b5d-7d947fa1f2f4" /> <br>
 6. Activate the XR Loader for Android
-* > Click Lightship (in the top menu) > XR Plug-in Management
-* > Select the Android tab > check Niantic Lightship SDK + Google ARCore
+> *  Click Lightship (in the top menu) > XR Plug-in Management
+> *  Select the Android tab > check Niantic Lightship SDK + Google ARCore
 
 # Scene Setup
 1. Create a new Unity Scene
 2. Delete the Main Camera (in the hierarchy)
 ## AR Scene
 3. Add ARSession
-* > Right Click in the hierarchy > Game Object > XR > AR Session
+> *  Right Click in the hierarchy > Game Object > XR > AR Session
 4. Add XR Origin
-* > Right click in the hierarchy > Game Object > XR > XR Origin (Mobile AR)
+> *  Right click in the hierarchy > Game Object > XR > XR Origin (Mobile AR)
 5. Add ARLocationManager component to XR Orgin
 
 # Add a real world location
 ## Downloading a VPS Location
 1. Download a VPS activated location from the the [Geospatial Browser](https://lightship.dev/account/geospatial-browser)
-* > Location should be near you
-* > You should be able to move 360 degrees around the real world location
-* > VPS Status : active
+> *  Location should be near you
+> *  You should be able to move 360 degrees around the real world location
+> *  VPS Status : active
 2. Drag ZIP-Archive into the Project (don't unzip it)
 ## Adding the VPS Location to the scene
 3. In the ARLocationManager component click "Add AR Location" <br> <br>
@@ -48,31 +54,31 @@ Hardware: Android Smartphone (compatible with Google Play Services for AR), PC/L
 # Occlusion and Meshing Setup
 ## Adding Occlusion
 1. To the Main Camera under XR Orgin > Camera Offset add the ArOcclusionManager component
-* > Settings: <br> <br> <img width="664" height="165" alt="image" src="https://github.com/user-attachments/assets/9770ff39-475b-4bf3-a068-7df50683ee6c" />
+> *  Settings: <br> <br> <img width="664" height="165" alt="image" src="https://github.com/user-attachments/assets/9770ff39-475b-4bf3-a068-7df50683ee6c" />
 ## Adding Meshing
 2. Create MeshManager
-* > Right click XR Orgin -> Create Empty
-* > Name the new Empty "MeshManager"
-* > Add ArMeshManager and Lightship Meshing Extension component
+> *  Right click XR Orgin -> Create Empty
+> *  Name the new Empty "MeshManager"
+> *  Add ArMeshManager and Lightship Meshing Extension component
 3. Create MeshChunk
-* > Create a new Empty
-* > Name it "MeshChunk"
-* > Add a Mesh Filter and Mesh Collider component
-* > Drag the GameObject to the Asset Window to make it a Prefab
-* > Delete the GameObject in the hierarchy
+> *  Create a new Empty
+> *  Name it "MeshChunk"
+> *  Add a Mesh Filter and Mesh Collider component
+> *  Drag the GameObject to the Asset Window to make it a Prefab
+> *  Delete the GameObject in the hierarchy
 4. Assign the Prefab to Mesh Prefab (in the ArMeshManager component) <br>
 <img width="671" height="186" alt="image" src="https://github.com/user-attachments/assets/8ffcf60b-5543-4b9b-a767-a47426eaab40" />
 
 # Player and Shooting Setup
 ## Create a Player
 1. Create Player
-* > Right click Main Camera under XR Orgin > Camera Offset -> Create Empty
-* > Name the new Empty "Player"
-* > Change Tag to "Player"
-* > Create a new Layer "Player" and assign it to the Player
-* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
-* > Add Capsule Collider. Player Input, Health (script), PlayerGun (script) and Player (script) component
-* > Adjust Capsule Collider size, so it touches the ground
+> *  Right click Main Camera under XR Orgin > Camera Offset -> Create Empty
+> *  Name the new Empty "Player"
+> *  Change Tag to "Player"
+> *  Create a new Layer "Player" and assign it to the Player
+> *  Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
+> *  Add Capsule Collider. Player Input, Health (script), PlayerGun (script) and Player (script) component
+> *  Adjust Capsule Collider size, so it touches the ground
 
 Code for Health, PlayerGun and Player:
 ```
@@ -227,27 +233,27 @@ public class Player : MonoBehaviour
 ```
 ## Input Setup
 2. Setup Player Input
-* > Add Player Input component to Player GameObject
-* > Create a new Input Action Asset
-* > Add Point Action: <br> <img width="276" height="37" alt="image" src="https://github.com/user-attachments/assets/aecf1bf4-70ef-4c55-a81c-1e800d14d991" /> <br> 
+> *  Add Player Input component to Player GameObject
+> *  Create a new Input Action Asset
+> *  Add Point Action: <br> <img width="276" height="37" alt="image" src="https://github.com/user-attachments/assets/aecf1bf4-70ef-4c55-a81c-1e800d14d991" /> <br> 
 <img width="362" height="221" alt="image" src="https://github.com/user-attachments/assets/2ab167f2-7010-415d-a81f-340fd2a52dec" /> <br> <img width="362" height="186" alt="image" src="https://github.com/user-attachments/assets/bf487b89-25ec-4e00-9fdd-05cfede6e178" /> <br>
-* > Add Touch Action: <br> <img width="275" height="40" alt="image" src="https://github.com/user-attachments/assets/696ebaa4-82b1-4389-b606-3a30d630f501"  /> <br> 
+> *  Add Touch Action: <br> <img width="275" height="40" alt="image" src="https://github.com/user-attachments/assets/696ebaa4-82b1-4389-b606-3a30d630f501"  /> <br> 
 <img width="363" height="201" alt="image" src="https://github.com/user-attachments/assets/0c027e5d-aedd-445e-8cbe-1446a2470aa8" /> <br> <img width="361" height="180" alt="image" src="https://github.com/user-attachments/assets/80531ca9-b44c-4cfc-8447-b9c128218cdc" /> <br>
-* > Click Save Asset
-* > Assign it in the Player Input component
-* > In the Player Input component set Behavior to "Invoke Unity Events"
-* > Setup the Events: <br> <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
-# Creating a projectile for shooting
+> *  Click Save Asset
+> *  Assign it in the Player Input component
+> *  In the Player Input component set Behavior to "Invoke Unity Events"
+> *  Setup the Events: <br> <br> <img width="662" height="836" alt="image" src="https://github.com/user-attachments/assets/18001622-9c05-4465-93cf-87846f12fe66" />
+## Creating a projectile for shooting
 3. Create a Player Projectile
-* > Create a new Empty
-* > Name it "PlayerProjectile"
-* > Add a Sphere Collider, Rigidbody and Projectile (script) component
-* > Set the Radius of the Sphere Collider to 0.2 <br>
-* > Projectile Settings: <br> <br> <img width="673" height="233" alt="image" src="https://github.com/user-attachments/assets/145ee59c-3546-4df3-b2cd-e040fd0ee470" />
-* > Create a new Layer "PlayerProjectile" and assign it to the Projectile
-* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
-* > Create a visual effect for the Projectile
-* > Create a Particle System Prefab and assign it to Impact VFX
+> *  Create a new Empty
+> *  Name it "PlayerProjectile"
+> *  Add a Sphere Collider, Rigidbody and Projectile (script) component
+> *  Set the Radius of the Sphere Collider to 0.2 <br>
+> *  Projectile Settings: <br> <br> <img width="673" height="233" alt="image" src="https://github.com/user-attachments/assets/145ee59c-3546-4df3-b2cd-e040fd0ee470" />
+> *  Create a new Layer "PlayerProjectile" and assign it to the Projectile
+> *  Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
+> *  Create a visual effect for the Projectile
+> *  Create a Particle System Prefab and assign it to Impact VFX
 
 Code for Projectile:
 ```
@@ -314,23 +320,23 @@ public class Projectile : MonoBehaviour
     }
 }
 ```
-* > Drag the GameObject to the Asset Window to make it a Prefab
-* > Delete the GameObject in the hierarchy
-* > Assign the Projectile Prefab to the PlayerGun (script) component
+> * Drag the GameObject to the Asset Window to make it a Prefab
+> * Delete the GameObject in the hierarchy
+> * Assign the Projectile Prefab to the PlayerGun (script) component
 
 # Enemy Setup
 ## Creating the main enemy
 1. Create Enemy Orb
-* > Right click your AR Location under XR Orgin -> Create Empty
-* > Name the new Empty "EnemyOrb"
-* > Change Tag to "Enemy"
-* > Add Sphere Collider. Rigidbody, EnemyOrb (script), EnemySpawner (script) and Health (script) component
-* > Set the Radius of the Sphere Collider to 0.2
-* > Position the Enemy Orb where you want it at the AR Location
-* > Setup Empty Transform as "Hiding spots" around the AR Location
-* > Assign the "Hiding spots" to the Hiding Spots array in the EnemyOrb component <br> <br> <img width="673" height="180" alt="image" src="https://github.com/user-attachments/assets/9cf5a9ba-f555-4e76-a056-36b374f494c6" /> <br>
-* > Create visuals for the EnemyOrb
-* > Example: <br> <br> <img width="1071" height="582" alt="image" src="https://github.com/user-attachments/assets/798df438-5de6-4d91-993e-3f08beb37b81" />
+> *  Right click your AR Location under XR Orgin -> Create Empty
+> *  Name the new Empty "EnemyOrb"
+> *  Change Tag to "Enemy"
+> *  Add Sphere Collider. Rigidbody, EnemyOrb (script), EnemySpawner (script) and Health (script) component
+> *  Set the Radius of the Sphere Collider to 0.2
+> *  Position the Enemy Orb where you want it at the AR Location
+> *  Setup Empty Transform as "Hiding spots" around the AR Location
+> *  Assign the "Hiding spots" to the Hiding Spots array in the EnemyOrb component <br> <br> <img width="673" height="180" alt="image" src="https://github.com/user-attachments/assets/9cf5a9ba-f555-4e76-a056-36b374f494c6" /> <br>
+> *  Create visuals for the EnemyOrb
+> *  Example: <br> <br> <img width="1071" height="582" alt="image" src="https://github.com/user-attachments/assets/798df438-5de6-4d91-993e-3f08beb37b81" />
 
 Code for EnemyOrb:
 ```
@@ -449,16 +455,16 @@ public class EnemyOrb : MonoBehaviour
     }
 }
 ```
-## Creating an enemies to protect the main enemy
+## Creating enemies to protect the main enemy
 2. Create Enemy Drone
-* > Create a new Empty
-* > Name it "EnemyDrone"
-* > Change Tag to "Enemy"
-* > Add a Sphere Collider, Rigidbody, Health (script) and EnemyDrone (script) component
-* > Set the Radius of the Sphere Collider to 0.4
-* > Set the Health to a lower value like 2
-* > Create visuals for the EnemyOrb
-* > Example: <br> <br> <img width="1069" height="578" alt="image" src="https://github.com/user-attachments/assets/1f97acb5-e9d4-41e0-a48b-fdc391930dac" />
+> *  Create a new Empty
+> *  Name it "EnemyDrone"
+> *  Change Tag to "Enemy"
+> *  Add a Sphere Collider, Rigidbody, Health (script) and EnemyDrone (script) component
+> *  Set the Radius of the Sphere Collider to 0.4
+> *  Set the Health to a lower value like 2
+> *  Create visuals for the EnemyOrb
+> *  Example: <br> <br> <img width="1069" height="578" alt="image" src="https://github.com/user-attachments/assets/1f97acb5-e9d4-41e0-a48b-fdc391930dac" />
 
 Code for EnemyDrone:
 ```
@@ -616,13 +622,13 @@ public class EnemyDrone : MonoBehaviour
 ```
 ## Create a projectile for the enemies
 3. Create an Enemy Projectile
-* > Copy the PlayerProjectile Prefab
-* > Name it EnemyProjectile
-* > Projectile Settings: <br> <br> <img width="671" height="232" alt="image" src="https://github.com/user-attachments/assets/166f0ed9-2ee5-47e9-9f74-c29fce213848" />
-* > Create a new Layer "Projectile" and assign it to the Projectile
-* > Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
-* > Change a visual effect to differentiate it from the player projectile
-* > No Impact VFX is needed
+> *  Copy the PlayerProjectile Prefab
+> *  Name it EnemyProjectile
+> *  Projectile Settings: <br> <br> <img width="671" height="232" alt="image" src="https://github.com/user-attachments/assets/166f0ed9-2ee5-47e9-9f74-c29fce213848" />
+> *  Create a new Layer "Projectile" and assign it to the Projectile
+> *  Adjust Physics Settings under Edit (top menu) > Project Settings > Physics > Settings: <br> <br> <img width="522" height="446" alt="image" src="https://github.com/user-attachments/assets/abdeb233-71bb-4791-b067-9684ca465294" /> <br>
+> *  Change a visual effect to differentiate it from the player projectile
+> *  No Impact VFX is needed
 4. Assign the EnemyProjectile Prefab to the EnemyDrone (script) component
 ## Enemy Spawner Setup
 5. Assign the EnemyDrone Prefab to the EnemySpawner component of the EnemyOrb
@@ -630,9 +636,9 @@ public class EnemyDrone : MonoBehaviour
 
 # Game Manager
 1. Create Game Manager
-* > Create a new Empty
-* > Name it "GameManager"
-* > Add GameManager (script) component to it
+> *  Create a new Empty
+> *  Name it "GameManager"
+> *  Add GameManager (script) component to it
 
 Code for GameManager:
 ```
@@ -718,16 +724,16 @@ public class GameManager : MonoBehaviour
 # UI
 ## Creating UI for Player Health
 1. Create Canvas
-* > Right click in hierarchy -> UI > Canvas
-* > Name the canvas "UI"
-* > Canvas Scaler Settings: <br> <br> <img width="672" height="152" alt="image" src="https://github.com/user-attachments/assets/599422d9-7472-45fa-94b9-8688d6104496" />
-2. Create Health Panel
-* > Right click UI GameObject -> UI > Panel
-* > Name the panel "Health"
-* > Set the color of the Image component to red
-* > Set the alpha of the Image component's color to 0
-* > Add the HealthUI (script) component
-* > Set the player's Health component as the reference in the HealthUI component
+> *  Right click in hierarchy -> UI > Canvas
+> *  Name the canvas "UI"
+> *  Canvas Scaler Settings: <br> <br> <img width="672" height="152" alt="image" src="https://github.com/user-attachments/assets/599422d9-7472-45fa-94b9-8688d6104496" />
+> 2. Create Health Panel
+> *  Right click UI GameObject -> UI > Panel
+> *  Name the panel "Health"
+> *  Set the color of the Image component to red
+> *  Set the alpha of the Image component's color to 0
+> *  Add the HealthUI (script) component
+> *  Set the player's Health component as the reference in the HealthUI component
 
 Code for HealthUI:
 ```
@@ -818,24 +824,24 @@ public class HealthUI : MonoBehaviour
 }
 ```
 3. Create Health Display
-* > Right click Health GameObject -> UI > Text (TextMeshPro)
-* > Name it "HealthText"
+> *  Right click Health GameObject -> UI > Text (TextMeshPro)
+> *  Name it "HealthText"
 
 ## Creating UI for Game Over
 4. Create Game Over Panel
-* > Right click UI GameObject -> UI > Panel
-* > Name the panel "GameOver"
-* > Design the GameOver panel how you want
+> *  Right click UI GameObject -> UI > Panel
+> *  Name the panel "GameOver"
+> * > Design the GameOver panel how you want
 5. Create Play Again button
-* > Right click Health GameObject -> UI > Button
-* > Name it "PlayAgain"
-* > Add PlayAgainButton (script) component
-* > Setup for Button: <br> <br> <img width="661" height="107" alt="image" src="https://github.com/user-attachments/assets/6f8d7f91-97a4-4e7d-b06b-04a7e5676170" />
-6. Create Quit button
-* > Right click Health GameObject -> UI > Button
-* > Name it "Quit"
-* > Add QuitButton (script) component
-* > Setup for Button: <br> <br> <img width="661" height="108" alt="image" src="https://github.com/user-attachments/assets/774c143f-32e9-44d5-9879-bd36272a25aa" /> <br>
+> *  Right click Health GameObject -> UI > Button
+> *  Name it "PlayAgain"
+> *  Add PlayAgainButton (script) component
+> *  Setup for Button: <br> <br> <img width="661" height="107" alt="image" src="https://github.com/user-attachments/assets/6f8d7f91-97a4-4e7d-b06b-04a7e5676170" />
+> 6. Create Quit button
+> *  Right click Health GameObject -> UI > Button
+> *  Name it "Quit"
+> *  Add QuitButton (script) component
+> *  Setup for Button: <br> <br> <img width="661" height="108" alt="image" src="https://github.com/user-attachments/assets/774c143f-32e9-44d5-9879-bd36272a25aa" /> <br>
 
 Code for PlayAgainButton, QuitButton:
 ```
@@ -864,9 +870,9 @@ public class QuitButton : MonoBehaviour
 7. Same setup as the Game Over panel
 
 ## Setting up the UI Manager
-8. Create UIManager
-* > Add the UIManager (script) component to the UI GameObject
-* > Assign the GameOver and Win Panel in the UIManager component
+> 8. Create UIManager
+> *  Add the UIManager (script) component to the UI GameObject
+> *  Assign the GameOver and Win Panel in the UIManager component
 
 Code for UIManager:
 ```
@@ -935,6 +941,33 @@ public class UIManager : MonoBehaviour
 }
 ```
 
+# Build Settings
+
+1. Create a Build Profile
+> *  Click File (in the top menu) > Build Profiles > Add Build Profile
+> *  Select Android
+> *  Click "Add Build Profile"
+2. Edit Player Settings
+> *  Click Player Settings in the Build Profiles window
+> *  Set the following settings:
+>   * Rendering - Uncheck Auto Graphics API. If Vulkan appears in the Graphics API list, remove it.
+>   * Identification - Set the Minimum API Level to Android 7.0 'Nougat' (API Level 24) or higher.
+>   * Configuration - Set the Scripting Backend to IL2CPP, then enable both ARMv7 and ARM64.
+3. Add scene to scene list
+> *  Click Scene List in the Build Profiles window
+> *  Remove all scenes (if there are any)
+> *  Click "Add Open Scenes"
+4. Now you are ready to Build!
+
+# How To Play
+1. Go to the location you added to the scene in the real world
+2. Open the app
+3. Allow GPS and Camera usage
+4. Point the phone at the location
+5. The Enemy Orb should spawn
+6. Tap the virtual objects to fire at them
+7. Once the Enemy Orb takes damage, Enemy Drones will spawn and shoot at you
+8. Destroy the Enemy Orb before you die to WIN
 
 
 
