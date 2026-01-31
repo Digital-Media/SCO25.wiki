@@ -468,3 +468,158 @@ public class GameManager : Singleton<GameManager>
     }
 }
 ```
+## Base
+For the base we need a model, create a prefab, script and placement script.
+### Create prefab
+1. Download [Low poly Castle | Fab](https://www.fab.com/listings/e64d9533-c977-4ee5-83df-759ff81c36c0) as `.fbx`.
+2. Import into unity.
+3. In the scene, create `3D Object > Cube`, call it `Base`.
+4. Set `Scale` to `0.25` for all axes.
+5. In the Inspector press `Add Component`, enter `Base` and select `New Script > Create and Add`.
+6. Open `Base.cs` and add the following:
+
+```csharp
+using System;  
+using UnityEngine;  
+  
+[RequireComponent(typeof(Collider))]  
+public class Base : MonoBehaviour  
+{  
+    public event Action OnBaseHealthDepleted;  
+	[SerializeField] private int _maxHealth = 1000;  
+    private int _currentHealth;  
+    
+    private void Start()  
+    {        
+	    _currentHealth = _maxHealth;  
+    }  
+    
+    private void OnCollisionEnter(Collision other)  
+    {        
+	    if (other.gameObject.TryGetComponent(out Enemy enemy))  
+        {            
+	        TakeDamage(enemy.damage);  
+            GameManager.Instance.AddCoins(enemy.coinsOnDeath);  
+            Destroy(other.gameObject);  
+        }    
+	}
+	  
+    private void TakeDamage(int damage)  
+    {        
+	    _currentHealth -= damage;  
+        if (_currentHealth <= 0)  
+        {            
+	        OnBaseHealthDepleted?.Invoke();  
+        }    
+	}
+}
+```
+
+7. Drag the `CastleRuins` model into the `Base` object so it becomes a child.
+8. Set `Position > X`: `0.231` and `Y`: `-0.461`.
+9. Set the `Scale` to `0.07` for all axes.
+10. In the model, delete the surrounding planes, rocks, flowers and plants.
+11. Drag the `Base` object into the `Project` window to create a prefab and delete the scene version of it.
+### Placement
+1. In the toolbar select `GameObject > Create Empty` and call it `ManualBasePlacement`.
+2. In the Inspector press `Add Component`, enter `ManualBasePlacement` and select `New Script > Create and Add`.
+3. Open `ManualBasePlacement.cs` and add the following:
+
+```csharp
+using UnityEngine;  
+using Meta.XR.MRUtilityKit;  
+using UnityUtils;
+  
+public class ManualBasePlacement : MonoBehaviour  
+{  
+    [SerializeField] private Base _basePrefab;  
+    [SerializeField] private GameObject _ghostPrefab;  
+    [SerializeField] private LayerMask _placementLayers;  
+    [SerializeField] private OVRHand _rightHand;  
+    [SerializeField] private float _maxReachDistance = 2f;  
+    [SerializeField] private float _baseHeightOffset = 0.125f;  
+  
+    private GameObject _activeGhost;  
+    private bool _wasPinching;  
+    private bool _hasPlaced;  
+  
+    private void Start()  
+    {        
+	    if (_ghostPrefab)  
+        {            
+	        _activeGhost = Instantiate(_ghostPrefab);  
+            foreach (Collider c in 
+				_activeGhost.GetComponentsInChildren<Collider>()) 
+				{
+					c.enabled = false;  
+				}
+	            _activeGhost.SetActive(false);  
+        }    
+	}  
+	
+    private void Update()  
+    {        
+	    if (_hasPlaced || !_rightHand || !_rightHand.IsTracked)   
+        {  
+            if (_activeGhost) _activeGhost.SetActive(false);  
+            return;  
+        }
+          
+        Vector3 rayOrigin = _rightHand.PointerPose.position + 
+	        (Vector3.up * 0.05f);  
+        if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 
+	        _maxReachDistance, _placementLayers))  
+        {            
+	        MRUKAnchor anchor = 
+		        hit.collider.GetComponentInParent<MRUKAnchor>();  
+  
+            if (anchor && anchor.Label == MRUKAnchor.SceneLabels.FLOOR)  
+            {                
+	            ShowGhost(hit.point);  
+  
+                bool isPinching = 
+	            _rightHand.GetFingerIsPinching(OVRHand.HandFinger.Index);  
+                if (isPinching && !_wasPinching)  
+                {                    
+	                PlaceBase(hit.point);  
+                }                
+                _wasPinching = isPinching;  
+            }            
+            else  
+            {  
+                if (_activeGhost) _activeGhost.SetActive(false);  
+			}        
+		}        
+		else  
+        {  
+            if (_activeGhost) _activeGhost.SetActive(false);  
+        }    
+	}
+	  
+    private void ShowGhost(Vector3 position)  
+    {        
+	    if (_activeGhost)  
+        {            
+	        _activeGhost.SetActive(true);  
+            _activeGhost.transform.position = 
+	            position.Add(y: _baseHeightOffset);  
+            _activeGhost.transform.rotation = Quaternion.identity;  
+        }    
+	}  
+    
+    private void PlaceBase(Vector3 position)  
+    {        
+    
+	    Base spawnedBase = Instantiate(_basePrefab, 
+		    position.Add(y: _baseHeightOffset), Quaternion.identity);  
+        _hasPlaced = true;  
+        if (_activeGhost) Destroy(_activeGhost);  
+        enabled = false;  
+        GameManager.Instance.BasePlaced(spawnedBase);  
+    }
+}
+```
+
+4. Back in the Inspector, assign the `Base` prefab to `Base Prefab` and `Ghost Prefab`.
+5. Select `NavMesh` for `Placement  Layers`.
+6. For the `Right Hand` select the circle on the right of the field and select `OVRRightHandDataSource`.
