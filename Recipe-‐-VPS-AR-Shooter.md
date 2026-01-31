@@ -950,10 +950,10 @@ public class UIManager : MonoBehaviour
 2. Edit Player Settings
 > *  Click Player Settings in the Build Profiles window
 > *  Set the following settings:
->   * Orientation - Set to Auto Rotation
->   * Rendering - Uncheck Auto Graphics API. If Vulkan appears in the Graphics API list, remove it.
->   * Identification - Set the Minimum API Level to Android 7.0 'Nougat' (API Level 24) or higher.
->   * Configuration - Set the Scripting Backend to IL2CPP, then enable both ARMv7 and ARM64.
+> > * Orientation - Set to Auto Rotation
+> > * Rendering - Uncheck Auto Graphics API. If Vulkan appears in the Graphics API list, remove it
+> > * Identification - Set the Minimum API Level to Android 7.0 'Nougat' (API Level 24) or higher
+> > * Configuration - Set the Scripting Backend to IL2CPP, then enable both ARMv7 and ARM64
 3. Add scene to scene list
 > *  Click Scene List in the Build Profiles window
 > *  Remove all scenes (if there are any)
