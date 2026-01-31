@@ -48,6 +48,14 @@ This section will guide you through setting up your Unity project
 4. Enable the `Meta XR feature group`. 
 5. Then go to `Edit > Project Settings > XR Plug-in Management > Project Validation` and fix at least the critical errors that appear there.
 
+## Install Packages
+1. Open `Window > Package Management > Package Manager`
+2. Select the "+" icon at the top left and then `Install package from git URL`.
+3. Install:
+	- https://github.com/adammyhre/Unity-Utils.git
+	- https://github.com/KyleBanks/scene-ref-attribute.git
+4. Make sure the `AI Navigation` package from the `Unity Registry` is installed and up-to-date.
+
 # Unity VR Scene Setup
 Create a new scene for the mini game. Everything will be done in here!
 Delete the `Main Camera` from the scene hierarchy.
@@ -80,4 +88,14 @@ Go to `Meta XR Tools > Building Blocks` and add the following Building Blocks:
 2. In the inspector go to `Effect Mesh`, assign the `FullyTransparent` material to `Mesh Material`
 3. Enable  `Colliders`
 4. Disable `Cast Shadows`
-5. Under `Labels` select `Everything`
+5. Under `Labels` select `Everthing`
+
+## Scene
+
+
+Create transparent material for room mesh:
+1. Right click into project window: `Create` > `Material`
+2. Select the material and in the inspector window change the shader: `Universal Render Pipeline` > `Unlit`
+3. Set the `Suface Type` to `Transparent`
+4. Change the `Base Map` alpha to `0`
+5. On the `Effect Mesh` script: assign the new material to `Mesh Material`
