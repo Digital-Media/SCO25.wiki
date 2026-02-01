@@ -1,4 +1,5 @@
 # PortalBall Passthrough Game – Cookbook Guide
+<img width="80%" alt="image" src="https://github.com/user-attachments/assets/a8afbd91-9a51-4299-b1e0-8064e9725f54" />
 
 This guide provides a step-by-step cookbook for building a passthrough portal game in Unity for the Meta Quest 3. The game loop is simple: portals appear in your real room, launch balls toward you, and you defend yourself by hitting them away with a hand-tracked racket.
 
@@ -377,7 +378,7 @@ Over time:
 ---
 
 
-## Troubleshooting; if things start getting difficult
+## Troubleshooting; If things start getting difficult
 
 * Passthrough stopped in Link: check Beta toggles and restart Link.
 * Portals appear sideways: rotate VisualRoot, not the PortalPrefab root.
@@ -389,5 +390,8 @@ Over time:
 
 ## Showcase
 
-And here is the final result in action:
-*[ADD screenshot: In-headset view of portals + ball + racket + HUD.]*
+Here is the final showcase video of the project. Keep in mind that due the limitations of the passthrough in Link Mode, the passthrough coudn't be recorded with it:
+
+
+
+---
