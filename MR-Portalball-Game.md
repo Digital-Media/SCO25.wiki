@@ -263,6 +263,105 @@ In the sweep hit script:
   <img width="48%" src="https://github.com/user-attachments/assets/d12de396-512d-4e6a-b328-cb7103329cf9" />
 <img width="48%" alt="image" src="https://github.com/user-attachments/assets/679080dd-d570-4d2f-9fbc-4f4c1c0d484f" />
 </div>
+
+The RacketSweepHit.cs:
+`using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class RacketStrikeSweep : MonoBehaviour
+{
+    public Transform myProbe;
+    public float myRadius = 0.10f;
+    public LayerMask myBallMask;
+    public float myMinSwingSpeed = 0.6f;
+
+    public float myRestitution = 1.0f;
+    public float myAddAlongSwing = 1.0f;
+    public float myAddAlongNormal = 0.2f;
+
+    public float myMaxBallSpeed = 25.0f;
+    public int myCooldownFrames = 2;
+
+    private Vector3 _lastProbePos;
+    private readonly Dictionary<int, int> _lastHitFrameByBall = new Dictionary<int, int>();
+
+    private void Awake()
+    {
+        Transform t = myProbe != null ? myProbe : transform;
+        _lastProbePos = t.position;
+    }
+
+    private void FixedUpdate()
+    {
+        Transform t = myProbe != null ? myProbe : transform;
+
+        Vector3 p0 = _lastProbePos;
+        Vector3 p1 = t.position;
+
+        Vector3 delta = p1 - p0;
+        float dist = delta.magnitude;
+
+        Vector3 swingVel = dist > 0.0001f ? delta / Time.fixedDeltaTime : Vector3.zero;
+        float swingSpeed = swingVel.magnitude;
+
+        if (swingSpeed < myMinSwingSpeed)
+        {
+            _lastProbePos = p1;
+            return;
+        }
+
+        Collider[] overlaps = Physics.OverlapSphere(p1, myRadius, myBallMask, QueryTriggerInteraction.Ignore);
+        if (overlaps == null || overlaps.Length == 0)
+        {
+            _lastProbePos = p1;
+            return;
+        }
+
+        Vector3 faceN = t.forward.normalized;
+
+        for (int i = 0; i < overlaps.Length; i++)
+        {
+            Rigidbody ball = overlaps[i].attachedRigidbody;
+            if (ball == null) continue;
+
+            int id = ball.GetInstanceID();
+            if (_lastHitFrameByBall.TryGetValue(id, out int lastFrame))
+            {
+                if (Time.frameCount - lastFrame <= myCooldownFrames) continue;
+            }
+
+            _lastHitFrameByBall[id] = Time.frameCount;
+
+            Vector3 toBall = ball.worldCenterOfMass - p1;
+            Vector3 n = Vector3.Dot(toBall, faceN) >= 0.0f ? faceN : -faceN;
+
+            Vector3 v = ball.linearVelocity;
+            Vector3 rel = v - swingVel;
+            Vector3 reflectedRel = Vector3.Reflect(rel, n) * myRestitution;
+
+            Vector3 addSwing = swingVel * myAddAlongSwing;
+            Vector3 addNormal = n * (swingSpeed * myAddAlongNormal);
+
+            Vector3 newV = reflectedRel + swingVel + addSwing + addNormal;
+
+            float s = newV.magnitude;
+            if (s > myMaxBallSpeed) newV = newV * (myMaxBallSpeed / s);
+
+            ball.linearVelocity = newV;
+
+            PortalBall portalBall = ball.GetComponent<PortalBall>();
+            if (portalBall != null)
+            {
+                portalBall.MarkHitByPlayer();
+                if (portalBall.Manager != null) portalBall.Manager.AddBounce();
+            }
+        }
+
+        _lastProbePos = p1;
+    }
+}
+`
+
 ---
 
 ## 6) Building the Ball Prefab
@@ -278,6 +377,70 @@ In the sweep hit script:
 
 <img width="48%" alt="image" src="https://github.com/user-attachments/assets/c0652eb3-fa10-4830-b1a1-e15363c3eb38" />
 
+PortalBall.cs:
+`using UnityEngine;
+
+public sealed class PortalBall : MonoBehaviour
+{
+    public GameManager Manager;
+    public PortalInstance SourcePortal;
+
+    public bool WasHitByPlayer { get; private set; }
+
+    public Transform Target; 
+    public float FlySpeed; 
+    public bool IsPortalFlight; 
+
+    private Rigidbody _rb; 
+
+    private void Awake() 
+    {
+        _rb = GetComponent<Rigidbody>();
+    }
+
+    private void FixedUpdate() 
+    {
+        if (!IsPortalFlight) return;
+        if (_rb == null) return;
+        if (Target == null) return;
+
+        _rb.useGravity = false;
+
+        Vector3 toTarget = Target.position - _rb.worldCenterOfMass;
+        if (toTarget.sqrMagnitude < 0.0001f) return;
+
+        Vector3 dir = toTarget.normalized;
+        _rb.linearVelocity = dir * FlySpeed;
+    }
+
+    public void StartPortalFlight(Transform target, float speed) 
+    {
+        Target = target;
+        FlySpeed = speed;
+        IsPortalFlight = true;
+
+        if (_rb != null)
+        {
+            _rb.useGravity = false;
+            Vector3 dir = (Target.position - _rb.worldCenterOfMass).normalized;
+            _rb.linearVelocity = dir * FlySpeed;
+        }
+    }
+
+    public void MarkHitByPlayer()
+    {
+        if (WasHitByPlayer) return;
+        WasHitByPlayer = true;
+
+        IsPortalFlight = false; 
+        if (_rb != null) _rb.useGravity = true; 
+
+        if (SourcePortal != null)
+        {
+            SourcePortal.OnBallHitByPlayer(this);
+        }
+    }
+}`
 ---
 
 ## 7) Building the Portal System
@@ -305,13 +468,389 @@ Details:
 2. Assign BorderRenderer to Outline renderer.
 3. Assign BallSpawn to BallSpawn transform.
 
+PortalInstance.cs:
+`using System.Collections;
+using UnityEngine;
+
+public sealed class PortalInstance : MonoBehaviour
+{
+    public GameManager Manager;
+    public PortalBall BallPrefab;
+
+    public Renderer BorderRenderer;
+    public Transform BallSpawn;
+
+    public Color ChargingColor = Color.cyan;
+    public Color ReadyColor = Color.green;
+
+    public float GrowTime = 0.7f;
+    public float ShootDelay = 0.15f;
+
+    public float CloseTime = 0.4f;
+
+    private PortalBall _currentBall;
+
+    public void Begin()
+    {
+        if (BorderRenderer != null) BorderRenderer.material.color = ChargingColor;
+        transform.localScale = Vector3.one * 0.001f;
+        StartCoroutine(GrowRoutine());
+    }
+
+    private IEnumerator GrowRoutine()
+    {
+        float t = 0.0f;
+        while (t < GrowTime)
+        {
+            t += Time.deltaTime;
+            float a = Mathf.Clamp01(t / GrowTime);
+            float s = Mathf.SmoothStep(0.001f, 1.0f, a);
+            transform.localScale = Vector3.one * s;
+            yield return null;
+        }
+
+        transform.localScale = Vector3.one;
+
+        if (BorderRenderer != null) BorderRenderer.material.color = ReadyColor;
+
+        yield return new WaitForSeconds(ShootDelay);
+
+        ShootBall();
+    }
+
+    private void ShootBall()
+    {
+        if (BallPrefab == null) return;
+        if (Manager == null) return;
+        if (_currentBall != null) return;
+
+        Transform spawn = BallSpawn != null ? BallSpawn : transform;
+
+        Vector3 forward = transform.forward.normalized;
+        Vector3 startPos = spawn.position - forward * 0.12f;
+        Quaternion startRot = Quaternion.LookRotation(forward, Vector3.up);
+
+        PortalBall ball = Instantiate(BallPrefab, startPos, startRot);
+
+        PortalBall pb = ball.GetComponent<PortalBall>(); 
+        if (pb != null) 
+        {
+            pb.Manager = Manager; 
+            pb.SourcePortal = this; 
+            pb.StartPortalFlight(Manager.PlayerTarget, Manager.GetRandomizedBallSpeed()); 
+        }
+
+        _currentBall = ball;
+    }
+
+
+    public void OnBallHitByPlayer(PortalBall ball)
+    {
+        if (ball == null) return;
+        if (ball != _currentBall) return;
+
+        _currentBall = null;
+
+        if (Manager != null)
+        {
+            Manager.OnBallHitAway(ball, this);
+        }
+
+        CloseAndDestroy();
+    }
+
+    public void CloseAndDestroy()
+    {
+        StartCoroutine(CloseRoutine());
+    }
+
+    private IEnumerator CloseRoutine()
+    {
+        float t = 0.0f;
+        Vector3 start = transform.localScale;
+
+        while (t < CloseTime)
+        {
+            t += Time.deltaTime;
+            float a = Mathf.Clamp01(t / CloseTime);
+            float s = Mathf.SmoothStep(1.0f, 0.001f, a);
+            transform.localScale = start * s;
+            yield return null;
+        }
+
+        Destroy(gameObject);
+    }
+}
+`
+
 ---
 
 ## 8) GameManager and In-Scene Elements
 
 ### 8.1 Scene objects
 
-Create:
+Create Game Manager Script + a empty GameObject where you attach it.
+Then drag all the necessary fields into the Script in the Inspector tab.
+
+`using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public sealed class GameManager : MonoBehaviour
+{
+    public Camera PlayerCamera;
+    public TextMeshProUGUI HudText;
+
+    public PortalInstance PortalPrefab;
+    public PortalBall BallPrefab;
+
+    public LayerMask EnvironmentMask = ~0;
+    public float MaxRayDistance = 6.0f;
+
+    public int StartLives = 3;
+    public float DifficultyRampSeconds = 120.0f;
+
+    public float StartSpawnInterval = 4.0f;
+    public float EndSpawnInterval = 1.2f;
+
+    public float StartBallSpeed = 2.2f;
+    public float EndBallSpeed = 7.5f;
+
+    public int StartMaxPortals = 1;
+    public int EndMaxPortals = 6;
+
+    public Color PortalChargingColor = new Color(0.3f, 0.7f, 1.0f, 1.0f);
+    public Color PortalReadyColor = new Color(0.2f, 1.0f, 0.4f, 1.0f);
+    
+    public Transform PlayerTarget;
+    
+    public float PortalDistance = 2.0f; 
+    public float PortalHorizontalRange = 1.0f; 
+    public float PortalVerticalRange = 0.6f; 
+
+    public float BallSpeedJitterMin = 0.85f; 
+    public float BallSpeedJitterMax = 1.15f; 
+
+
+
+    private readonly List<PortalInstance> _portals = new List<PortalInstance>();
+
+    private int _lives;
+    private int _score;
+    private int _bounces;
+    private int _hitCount;
+
+    private float _timeAlive;
+    private float _spawnTimer;
+
+    private bool _gameOver;
+
+    private void Start()
+    {
+        _lives = StartLives;
+        _score = 0;
+        _bounces = 0;
+        _hitCount = 0;
+
+        _timeAlive = 0.0f;
+        _spawnTimer = 0.0f;
+        _gameOver = false;
+
+        UpdateHud();
+        SpawnPortalInViewArea(); 
+
+    }
+
+    private void Awake() 
+    {
+        if (PlayerTarget == null)
+        {
+            Camera cam = Camera.main;
+            if (cam != null) PlayerTarget = cam.transform;
+        }
+    }
+
+    private void Update()
+    {
+        if (_gameOver) return;
+        if (PlayerCamera == null) return;
+        if (PortalPrefab == null) return;
+
+        _timeAlive += Time.deltaTime;
+
+        float t = Mathf.Clamp01(_timeAlive / Mathf.Max(0.01f, DifficultyRampSeconds));
+        float spawnInterval = Mathf.Lerp(StartSpawnInterval, EndSpawnInterval, t);
+
+        _spawnTimer += Time.deltaTime;
+        if (_spawnTimer >= spawnInterval)
+        {
+            _spawnTimer = 0.0f;
+
+            int maxPortals = Mathf.RoundToInt(Mathf.Lerp(StartMaxPortals, EndMaxPortals, t));
+            if (_portals.Count < maxPortals)
+            {
+                SpawnPortalInViewArea(); 
+            }
+        }
+    }
+
+    public void AddBounce()
+    {
+        if (_gameOver) return;
+        _bounces += 1;
+        UpdateHud();
+    }
+
+    public void OnPlayerHit(PortalBall ball)
+    {
+        if (_gameOver) return;
+
+        _lives -= 1;
+        UpdateHud();
+
+        if (_lives <= 0)
+        {
+            StartCoroutine(GameOverRoutine());
+        }
+    }
+
+    public PortalInstance SpawnPortalInViewArea() 
+    {
+        Transform t = PlayerTarget != null ? PlayerTarget : PlayerCamera.transform;
+
+        Vector3 center = t.position + t.forward * PortalDistance;
+
+        float rx = Random.Range(-PortalHorizontalRange, PortalHorizontalRange);
+        float ry = Random.Range(-PortalVerticalRange, PortalVerticalRange);
+
+        Vector3 pos = center + t.right * rx + t.up * ry;
+
+        Vector3 lookDir = (t.position - pos).normalized;
+        Quaternion rot = Quaternion.LookRotation(lookDir, Vector3.up);
+
+        PortalInstance portal = Instantiate(PortalPrefab, pos, rot);
+        portal.Manager = this;
+        portal.ChargingColor = PortalChargingColor;
+        portal.ReadyColor = PortalReadyColor;
+        portal.BallPrefab = BallPrefab;
+
+        RegisterPortal(portal);
+        portal.Begin();
+
+        return portal;
+    }
+
+
+    
+    public void OnBallHitAway(PortalBall ball, PortalInstance portal)
+    {
+        if (_gameOver) return;
+
+        _hitCount += 1;
+        int add = 100 + (_hitCount - 1) * 10;
+        _score += add;
+
+        UpdateHud();
+
+        if (portal != null)
+        {
+            _portals.Remove(portal);
+        }
+    }
+
+    public float GetCurrentBallSpeed()
+    {
+        float t = Mathf.Clamp01(_timeAlive / Mathf.Max(0.01f, DifficultyRampSeconds));
+        return Mathf.Lerp(StartBallSpeed, EndBallSpeed, t);
+    }
+
+    public void RegisterPortal(PortalInstance portal)
+    {
+        if (portal == null) return;
+        if (!_portals.Contains(portal)) _portals.Add(portal);
+    }
+
+    private void SpawnPortal(bool forceInFront)
+    {
+        Vector3 pos;
+        Quaternion rot;
+        GetPortalPose(forceInFront, out pos, out rot);
+
+        PortalInstance portal = Instantiate(PortalPrefab, pos, rot);
+        portal.Manager = this;
+        portal.ChargingColor = PortalChargingColor;
+        portal.ReadyColor = PortalReadyColor;
+        portal.BallPrefab = BallPrefab;
+
+        RegisterPortal(portal);
+        portal.Begin();
+    }
+
+    public float GetRandomizedBallSpeed() 
+    {
+        float baseSpeed = GetCurrentBallSpeed();
+        float m = Random.Range(BallSpeedJitterMin, BallSpeedJitterMax);
+        return baseSpeed * m;
+    }
+
+    
+    private void GetPortalPose(bool forceInFront, out Vector3 pos, out Quaternion rot)
+    {
+        Transform camT = PlayerCamera.transform;
+
+        Vector3 dir;
+        if (forceInFront)
+        {
+            dir = camT.forward;
+        }
+        else
+        {
+            Vector2 r = Random.insideUnitCircle.normalized;
+            dir = (camT.forward + camT.right * r.x * 0.9f + camT.up * r.y * 0.25f).normalized;
+        }
+
+        Vector3 rayOrigin = camT.position;
+        Ray ray = new Ray(rayOrigin, dir);
+
+        bool hitSomething = Physics.Raycast(ray, out RaycastHit hit, MaxRayDistance, EnvironmentMask, QueryTriggerInteraction.Ignore);
+
+        if (hitSomething)
+        {
+            pos = hit.point + hit.normal * 0.01f;
+            rot = Quaternion.LookRotation(-hit.normal, Vector3.up);
+            return;
+        }
+
+        float dist = forceInFront ? 2.3f : Random.Range(2.0f, 4.0f);
+        pos = rayOrigin + dir * dist;
+        pos.y = Mathf.Max(0.9f, camT.position.y + Random.Range(-0.2f, 0.4f));
+        rot = Quaternion.LookRotation((camT.position - pos).normalized, Vector3.up);
+    }
+
+    private IEnumerator GameOverRoutine()
+    {
+        _gameOver = true;
+
+        if (HudText != null)
+        {
+            HudText.text = "Game Over";
+        }
+
+        yield return new WaitForSeconds(3.0f);
+
+        Scene scene = SceneManager.GetActiveScene();
+        SceneManager.LoadScene(scene.name);
+    }
+
+    private void UpdateHud()
+    {
+        if (HudText == null) return;
+        HudText.text = "Score: " + _score + "\nBounces: " + _bounces + "\nLife: " + _lives;
+    }
+}
+`
 
 * GameManager (with GameManager.cs)
 * UI (world-space canvas + TextMeshPro)
@@ -324,6 +863,27 @@ Create:
 3. Add PlayerHitbox.cs and link the GameManager reference.
 
 <img width="48%" alt="image" src="https://github.com/user-attachments/assets/5ef6ef77-2613-4381-95b9-5f7c6e305bd1" />
+
+PlayerHitbox.cs:
+using UnityEngine;
+
+public sealed class PlayerHitbox : MonoBehaviour
+{
+    public GameManager Manager;
+
+    private void OnTriggerEnter(Collider other)
+    {
+        PortalBall ball = other.attachedRigidbody != null ? other.attachedRigidbody.GetComponent<PortalBall>() : other.GetComponent<PortalBall>();
+        if (ball == null) return;
+
+        if (Manager != null)
+        {
+            Manager.OnPlayerHit(ball);
+        }
+
+        Destroy(ball.gameObject);
+    }
+}
 
 ### 8.3 UI text
 
@@ -392,6 +952,9 @@ Over time:
 
 Here is the final showcase video of the project. Keep in mind that due the limitations of the passthrough in Link Mode, the passthrough coudn't be recorded with it:
 
+Also this was recorded with Oculus Mirror so that's why no Portal shows up, but in VR View this works fine and you can see the Portals spawn in:
+
+https://github.com/user-attachments/assets/9065bd59-38cc-4c4f-80d9-873710ceef9b
 
 
 ---
