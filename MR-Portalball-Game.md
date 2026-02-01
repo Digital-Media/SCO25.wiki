@@ -270,12 +270,12 @@ In the sweep hit script:
 2. Add Rigidbody and SphereCollider.
 3. Rigidbody settings:
 
-   * Collision Detection: Continuous Dynamic
+   * Collision Detection: Continuous Speculative
    * Interpolate: Interpolate
 4. Attach PortalBall script.
 5. Assign layer Ball.
 
-*[ADD screenshot: Ball prefab inspector with Rigidbody settings and Ball layer.]*
+<img width="48%" alt="image" src="https://github.com/user-attachments/assets/c0652eb3-fa10-4830-b1a1-e15363c3eb38" />
 
 ---
 
@@ -284,7 +284,7 @@ In the sweep hit script:
 ### 7.1 Portal prefab hierarchy
 
 * PortalPrefab
-
+ * Collider
   * VisualRoot
 
     * Outline
@@ -294,19 +294,15 @@ Details:
 
 * VisualRoot: rotate visuals here if the portal appears sideways
 * Outline: border mesh renderer (used for color changes)
-* BallSpawn: spawn point for the ball, typically localPosition (0, 0, -0.12)
+* BallSpawn: spawn point for the ball, typically localPosition
 
-*[ADD screenshot: Portal prefab hierarchy + BallSpawn placement.]*
+<img width="48%" alt="image" src="https://github.com/user-attachments/assets/49ba3a1c-58c1-4204-a81e-2f2179a4bb58" />
 
 ### 7.2 PortalInstance script
 
 1. Attach PortalInstance to PortalPrefab root.
 2. Assign BorderRenderer to Outline renderer.
 3. Assign BallSpawn to BallSpawn transform.
-
-Important:
-
-* Avoid mixing older portal camera/rendertexture scripts with this portal prefab.
 
 ---
 
@@ -326,7 +322,7 @@ Create:
 2. Add SphereCollider (Is Trigger = true, radius ~0.2).
 3. Add PlayerHitbox.cs and link the GameManager reference.
 
-*[ADD screenshot: PlayerHitbox under CenterEyeAnchor with trigger collider.]*
+<img width="48%" alt="image" src="https://github.com/user-attachments/assets/5ef6ef77-2613-4381-95b9-5f7c6e305bd1" />
 
 ### 8.3 UI text
 
@@ -338,7 +334,7 @@ Create a TMP text formatted like:
 
 Link this TMP text to GameManager’s HUD field.
 
-*[ADD screenshot: UI canvas + TMP text placed in scene.]*
+<img width="48%" alt="image" src="https://github.com/user-attachments/assets/ff662535-3382-420a-85a6-0577921df494" />
 
 ---
 
@@ -376,12 +372,12 @@ Over time:
 * base ball speed increases
 * optional per-ball jitter adds variety
 
-*[ADD screenshot: GameManager inspector showing spawn and difficulty tuning fields.]*
+<img width="48%" src="https://github.com/user-attachments/assets/05d22364-16c9-4d9d-96dc-e526fc001193" />
 
 ---
 
 
-## Troubleshooting (Short)
+## Troubleshooting; if things start getting difficult
 
 * Passthrough stopped in Link: check Beta toggles and restart Link.
 * Portals appear sideways: rotate VisualRoot, not the PortalPrefab root.
@@ -393,6 +389,5 @@ Over time:
 
 ## Showcase
 
-And here is the final result in action. The video showcases the complete gameplay loop, from portals spawning and firing balls to the player hitting them away with the hand-tracked racket, inside a passthrough view of a real room.
-
+And here is the final result in action:
 *[ADD screenshot: In-headset view of portals + ball + racket + HUD.]*
