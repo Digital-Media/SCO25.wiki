@@ -970,7 +970,13 @@ public class UIManager : MonoBehaviour
 7. Once the Enemy Orb takes damage, Enemy Drones will spawn and shoot at you
 8. Destroy the Enemy Orb before you die to WIN
 
+# Video
+https://github.com/user-attachments/assets/106a93ea-8cff-4275-bc49-293b6a1c8e98
 
+<br>
+
+_Sorry for the low fps footage, my old phone couldn't handle recording and playing the game at the same time very well. <br>_
+_Also the game is not very optimized yet (no object pooling, etc.)_
 
 
 
