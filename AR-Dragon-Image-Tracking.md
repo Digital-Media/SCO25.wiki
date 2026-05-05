@@ -77,7 +77,8 @@ Setting up the AR scene to handle camera tracking and image recognition.
 * Select the AR Session Origin in the Hierarchy, click Add Component, and add the AR Tracked Image Manager.
 * Assign your newly created Reference Image Library to the Serialized Library slot in the component.
  
-<img width="1200" height="750" alt="3 (1)" src="https://github.com/user-attachments/assets/a4f21af2-5cf1-4f6f-a6ef-437377d822e1" />
+<img width="900" height="563" alt="3 (1) (1)" src="https://github.com/user-attachments/assets/db7ff395-5207-48ab-82a6-3a056195634e" />
+
 <img width="307" height="295" alt="4" src="https://github.com/user-attachments/assets/28211440-e956-4c91-af83-68890b93909e" />
 
 
@@ -141,8 +142,7 @@ Adjusting the 3D model to look correct in AR space.
 * Add a Rigidbody component to the Dragon.
 * Crucial: Uncheck Use Gravity so the dragon doesn't fall through the floor when spawned.
 
-<img width="1200" height="750" alt="5 (1)" src="https://github.com/user-attachments/assets/e6e1b31d-a9c7-4911-8e13-0da46c8ab9e7" />
- 
+<img width="900" height="563" alt="5 (1) (1)" src="https://github.com/user-attachments/assets/269565e8-533a-46ea-a74e-4b33270d876f" /> 
 ________________________________________
 
 
@@ -158,7 +158,8 @@ Adding a virtual joystick to the screen.
 * Drag the Fixed Joystick prefab as a child of the Canvas.
 * Double-click the joystick in the Scene view, scale it to 2, and position it in the bottom-right corner of the screen.
  
-<img width="1200" height="750" alt="6 (1)" src="https://github.com/user-attachments/assets/5c73f88a-6a1c-4beb-bd85-96a0342fab7a" />
+<img width="900" height="563" alt="6 (1) (1)" src="https://github.com/user-attachments/assets/3239eaf5-db29-4076-ba02-74d0eceb183b" />
+
 ________________________________________
 
 
@@ -221,7 +222,7 @@ Compiling the project to run on a physical Android device.
 * Create a new folder named Builds and name the file AR_Dragon.apk.
 * Wait for compilation. Once finished, the app will automatically launch on your phone.
  
-<img width="1200" height="750" alt="7 (1)" src="https://github.com/user-attachments/assets/92b071a7-6cac-499f-8814-2dbec60d3a04" />
+<img width="900" height="563" alt="7 (1) (1)" src="https://github.com/user-attachments/assets/0328c6f7-969b-472b-bd71-133c5881edfb" />
 
 After opening the app on your phone, scan the image and you can enjoy playing with your dragon!
 ________________________________________
