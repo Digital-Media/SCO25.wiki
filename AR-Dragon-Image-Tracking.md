@@ -27,6 +27,8 @@ Before starting Unity, the development environment and hardware must be prepared
 * AR Foundation (Version 4.2.x)
 * ARCore XR Plugin (Version 4.2.x)
  
+<img width="809" height="564" alt="1" src="https://github.com/user-attachments/assets/87ce675d-62c3-4ff7-8188-0269784c1917" />
+<img width="812" height="564" alt="2" src="https://github.com/user-attachments/assets/a60e5fc9-95b6-4614-9f8e-0a11a7a38749" />
  
 3. Asset Import Download and import the required assets into the project window:
 * Target Image: The 2D image you want to track (Check this [link](https://www.mindar.org/how-to-choose-a-good-target-image-for-tracking-in-ar-part-3/) to make sure your pictures meet the requirements).
@@ -64,7 +66,10 @@ Setting up the AR scene to handle camera tracking and image recognition.
 * Select the AR Session Origin in the Hierarchy, click Add Component, and add the AR Tracked Image Manager.
 * Assign your newly created Reference Image Library to the Serialized Library slot in the component.
  
- 
+<img width="1600" height="1000" alt="3" src="https://github.com/user-attachments/assets/3fc7fb1e-75e2-4763-96a5-f51ef18dad3f" />
+
+<img width="307" height="295" alt="4" src="https://github.com/user-attachments/assets/4a068e7e-912f-4819-8dd8-4a77b1f1984b" />
+
 ________________________________________
 
 
@@ -124,6 +129,9 @@ Adjusting the 3D model to look correct in AR space.
 3. Physics Setup
 * Add a Rigidbody component to the Dragon.
 * Crucial: Uncheck Use Gravity so the dragon doesn't fall through the floor when spawned.
+
+<img width="1600" height="1000" alt="5" src="https://github.com/user-attachments/assets/c3e15fff-7ef3-423b-97b7-0b04a741eaaa" />
+
  
 ________________________________________
 
@@ -140,6 +148,8 @@ Adding a virtual joystick to the screen.
 * Drag the Fixed Joystick prefab as a child of the Canvas.
 * Double-click the joystick in the Scene view, scale it to 2, and position it in the bottom-right corner of the screen.
  
+<img width="1600" height="1000" alt="6" src="https://github.com/user-attachments/assets/d065d681-18b8-4866-8eda-7db9726c6874" />
+
 ________________________________________
 
 
@@ -202,6 +212,8 @@ Compiling the project to run on a physical Android device.
 * Create a new folder named Builds and name the file AR_Dragon.apk.
 * Wait for compilation. Once finished, the app will automatically launch on your phone.
  
+<img width="1600" height="1000" alt="7" src="https://github.com/user-attachments/assets/0b743a2a-c060-43fd-8682-b95dc7c47e0e" />
+
 ________________________________________
 
 
